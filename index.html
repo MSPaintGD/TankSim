@@ -90,8 +90,10 @@ const MT=[{n:'Steel',d:7.8,h:1,c:'#8d99a3'},{n:'Tungsten',d:19,h:1.1,c:'#4a4f57'
 {n:'HX',d:32,h:17,c:'#35495e',ec:4.5,ks:4,sharp:.92},
 {n:'XA',d:24,h:9,c:'#7a8a6a',ec:1.2,ks:1.5,sharp:.55},
 {n:'XAI',d:26,h:10,c:'#8a7f5a',ec:1.5,ks:1.8,sharp:.62},
-{n:'HXI',d:31,h:16,c:'#4b3f63',ec:.5,ks:4,sharp:.9}];
+{n:'HXI',d:31,h:16,c:'#4b3f63',ec:.5,ks:4,sharp:.9},
+{n:'XR',d:28,h:14,c:'#5f8a8b',ec:2.2,ks:3.5,sharp:.1,rf:1}];
 const ZS=[1,2,3,4];
+const HXAIX=MT.findIndex(t=>t.n=='HXAI'),XRX=MT.findIndex(t=>t.n=='XR');
 const FUSE=[{n:'Impact',l:'-',a:0,b:1,s:1,u:''},{n:'Delay',l:'Delay',a:0,b:40,s:.5,u:' ms'},{n:'Timer',l:'Timer',a:0,b:60,s:.5,u:' ms'},{n:'Proximity',l:'Range',a:.2,b:3,s:.1,u:' m'}];
 const TANKS=[
  {n:'Tiger I (Germany, 1942)',nose:.25,tn:3,up:100,lo:100,tf:120,sd:80,rf:25},
@@ -315,11 +317,11 @@ function shStep(dt){const o=SH,m=o.m,n=o.n,x=o.x,y=o.y,vx=o.vx,vy=o.vy,ax=o.ax,a
    for(let j=hd[w*GW+u];j>=0;j=o.nt[j]){if(j<=i)continue;const dx=x[i]-x[j],dy=y[i]-y[j],r2=dx*dx+dy*dy;if(r2>=RC*RC||r2<1e-14)continue;
     const r=Math.sqrt(r2),nx=dx/r,ny=dy/r,f=(KS*.5*(RC-r)-BD*.4*((vx[i]-vx[j])*nx+(vy[i]-vy[j])*ny))/MP;if(f<=0)continue;
     const pi=o.g[i]==3,pj=o.g[j]==3;if(!fz[i]&&!(pj&&!pi)){ax[i]+=f*nx;ay[i]+=f*ny}if(!fz[j]&&!(pi&&!pj)){ax[j]-=f*nx;ay[j]-=f*ny}}}}
- if(o.act)for(let b=n;b<m;b++){if(!al[b])continue;const gx=((x[b]+5)/h)|0,gy=(y[b]/h)|0,sf=o.sp[b]?o.sp[b]/100:1,kc=sf<1?1.6:1;
+ if(o.act)for(let b=n;b<m;b++){if(!al[b])continue;const gx=((x[b]+5)/h)|0,gy=(y[b]/h)|0,sf=o.sp[b]?Math.max(.45,o.sp[b]/100):1,kc=sf<1?1.6:1;
   for(let u=gx-1;u<=gx+1;u++)for(let w=gy-1;w<=gy+1;w++){if(u<0||u>=GW||w<0||w>=GH)continue;
    for(let j=hd[w*GW+u];j>=0;j=o.nt[j]){const dx=x[b]-x[j],dy=y[b]-y[j],r2=dx*dx+dy*dy;if(r2>=RO2*sf*sf||r2<1e-14)continue;
     const r=Math.sqrt(r2),nx=dx/r,ny=dy/r,f=mm[b]*6.25e8*kc*(RO*sf-r)-.4*mm[b]*2.5e4*((vx[b]-vx[j])*nx+(vy[b]-vy[j])*ny);if(f<=0)continue;
-    ax[b]+=f*nx/mm[b];ay[b]+=f*ny/mm[b];if(!fz[j]){ax[j]-=f*nx/mm[j];ay[j]-=f*ny/mm[j]}else if(f>(o.g[j]>=3?5e4:5e5))fz[j]=0;if(o.ch[b]&&j>=n&&!o.ch[j])chaffCut(b,j);o.ht[b]=1}}}
+    ax[b]+=f*nx/mm[b];ay[b]+=f*ny/mm[b];if(!fz[j]){ax[j]-=f*nx/mm[j];ay[j]-=f*ny/mm[j]}else if(f>(o.g[j]>=3?5e4:5e5))fz[j]=0;if(o.lm&&o.lm[j]===XRX){const p=P.find(q=>b>=q.i0&&b<q.i1);if(p&&(o.tp[b]===HXAIX||p.hx>=.4)&&o.sc-(p.rs||-99)>40){p.rs=o.sc;for(let q=p.i0;q<p.i1;q++){if(!al[q])continue;const vr=vx[q]*nx+vy[q]*ny;if(vr<0){vx[q]-=1.8*vr*nx;vy[q]-=1.8*vr*ny}}}}if(o.ch[b]&&j>=n&&!o.ch[j])chaffCut(b,j);o.ht[b]=1}}}
  for(let b=n;b<m;b++){if(!al[b]||!o.ch[b])continue;for(let j=n;j<m;j++){if(!al[j]||o.ch[j])continue;const dx=x[b]-x[j],dy=y[b]-y[j],r2=dx*dx+dy*dy;if(r2>=.005625||r2<1e-14)continue;if(chRefl(j)){const r=Math.sqrt(r2),nx=dx/r,ny=dy/r,vr=(vx[b]-vx[j])*nx+(vy[b]-vy[j])*ny;if(vr<0){vx[b]-=1.9*vr*nx;vy[b]-=1.9*vr*ny}x[b]+=nx*(.0751-r);y[b]+=ny*(.0751-r);continue}chaffCut(b,j);
    const r=Math.sqrt(r2),nx=dx/r,ny=dy/r,f=mm[b]*6.25e8*2*(.075-r)-.4*mm[b]*2.5e4*((vx[b]-vx[j])*nx+(vy[b]-vy[j])*ny);if(f<=0)continue;ax[j]-=f*nx/mm[j];ay[j]-=f*ny/mm[j]}}
  for(let i=0;i<m;i++){if(!al[i]||fz[i])continue;vx[i]+=ax[i]*dt;vy[i]+=ay[i]*dt;if(o.g[i]>=3){const s=Math.hypot(vx[i],vy[i]);if(s>150){vx[i]*=150/s;vy[i]*=150/s}}x[i]+=vx[i]*dt;y[i]+=vy[i]*dt;
@@ -355,7 +357,7 @@ function fire(){const b=bullet();if(!b)return;const o=SH,z=ZS[sel.z],z3=z*z*z,ce
  cells.forEach((c,q)=>{const i=i0+q,u=(c[0]-ccx)*BCS,w=(c[1]-ccy)*BCS;o.x[i]=wx+dx*u+dy*w;o.y[i]=wy+dy*u-dx*w;o.vx[i]=dx*v;o.vy[i]=dy*v;o.mm[i]=MT[c[2]].d*.0025*z;o.sp[i]=Math.round((MT[c[2]].sharp||0)*100);o.tp[i]=c[2];o.g[i]=2;o.al[i]=1;o.fz[i]=0;o.ht[i]=0;mp[c[0]*1024+c[1]]=i});
  const kk0=o.NB;for(const c of cells){const i=mp[c[0]*1024+c[1]];for(const[d0,d1]of[[1,0],[0,1],[1,1],[1,-1]]){const j=mp[(c[0]+d0)*1024+c[1]+d1];if(j===undefined)continue;const k=o.NB++,mi=Math.min(o.mm[i],o.mm[j]),K=mi*6.25e8;
   o.nbc[i]++;o.nbc[j]++;o.B0[k]=i;o.B1[k]=j;o.BR[k]=Math.hypot(o.x[j]-o.x[i],o.y[j]-o.y[i]);o.BK[k]=K*Math.min(MT[o.tp[i]].ks||1,MT[o.tp[j]].ks||1);o.BE[k]=Math.min(EC[o.tp[i]]??MT[o.tp[i]].ec,EC[o.tp[j]]??MT[o.tp[j]].ec);o.BC[k]=.6*Math.sqrt(K*Math.min(MT[o.tp[i]].ks||1,MT[o.tp[j]].ks||1)*mi/2);o.BA[k]=1}}
- o.m+=nc;P.push({k0:kk0,k1:o.NB,area:(b.ht*z*.005)**2*.785,x:wx,y:wy,vx:dx*v,vy:dy*v,nx:-9,m:b.m*z3,E:b.fz?b.E*z3:0,nk:b.fz?b.nk:0,rd:b.fz?b.rd:0,fire:b.fire,fuse:sel.f,fp:sel.f?+$('fp').value:0,i0,i1:o.m,tr:[]});T=0;SH.live=1}
+ o.m+=nc;P.push({k0:kk0,k1:o.NB,area:(b.ht*z*.005)**2*.785,x:wx,y:wy,vx:dx*v,vy:dy*v,nx:-9,m:b.m*z3,E:b.fz?b.E*z3:0,nk:b.fz?b.nk:0,rd:b.fz?b.rd:0,fire:b.fire,fuse:sel.f,fp:sel.f?+$('fp').value:0,i0,i1:o.m,tr:[],hx:cells.filter(c=>c[2]===HXAIX).length/cells.length});T=0;SH.live=1}
 function tick(rd){chaffAI();const slow=+$('ts').value<-2.999&&P.some(p=>!p.dead&&!p.sl&&p.nx>-1.5&&p.x<10.6),S=rd*Math.pow(10,+$(slow?'ts':'fs').value),N=100,dt=S/N;
  for(let i=0;i<N;i++){T+=dt;let g2=0;while(Q.length&&g2++<20){const q=Q.shift();blast(q[0],q[1],q[2]);if(q[3])cook()}
   for(const p of P)pStep(p);
