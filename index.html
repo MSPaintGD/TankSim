@@ -37,6 +37,8 @@ input[type=range]{flex:1;min-width:110px;accent-color:var(--ac)}
   <div class="row"><label>Fuse type</label><span id="gf"></span></div>
   <div class="row"><label id="fpl">Param</label><input id="fp" type="range"><span class="v" id="fpv"></span></div>
   <div class="row"><label>Size</label><span id="gz"></span></div>
+<div class="row"><label>Weapon</label><select id="wl" style="font:inherit;padding:5px;flex:1;min-width:170px"></select><button id="wlb">Load</button></div>
+<div class="hint" id="wn"></div>
  </div>
  <div class="stats" id="bs"></div>
  <div class="row"><button class="go" id="go">Go to range</button><button id="ex">Example</button><button id="clr">Clear</button></div>
@@ -84,7 +86,11 @@ const MT=[{n:'Steel',d:7.8,h:1,c:'#8d99a3'},{n:'Tungsten',d:19,h:1.1,c:'#4a4f57'
  {n:'Obsidian',d:2.6,h:1.15,c:'#5a5278',ec:.01,ks:1.6},
  {n:'Shock lining',d:.8,h:.1,c:'#7fae6e',ec:3,ks:.08},
  {n:'Xenonite',d:30,h:15,c:'#4a5057',ec:4,ks:3,sharp:.75},
- {n:'HXAI',d:35,h:20,c:'#2c3e50',ec:5,ks:3,sharp:.7}];
+ {n:'HXAI',d:35,h:20,c:'#2c3e50',ec:5,ks:3,sharp:.7},
+{n:'HX',d:32,h:17,c:'#35495e',ec:4.5,ks:4,sharp:.92},
+{n:'XA',d:24,h:9,c:'#7a8a6a',ec:1.2,ks:1.5,sharp:.55},
+{n:'XAI',d:26,h:10,c:'#8a7f5a',ec:1.5,ks:1.8,sharp:.62},
+{n:'HXI',d:31,h:16,c:'#4b3f63',ec:.5,ks:4,sharp:.9}];
 const ZS=[1,2,3,4];
 const FUSE=[{n:'Impact',l:'-',a:0,b:1,s:1,u:''},{n:'Delay',l:'Delay',a:0,b:40,s:.5,u:' ms'},{n:'Timer',l:'Timer',a:0,b:60,s:.5,u:' ms'},{n:'Proximity',l:'Range',a:.2,b:3,s:.1,u:' m'}];
 const TANKS=[
@@ -101,7 +107,19 @@ const TANKS=[
  {n:'M26 Pershing (USA, 1945)',nose:.6,tn:3.1,up:100,lo:76,tf:102,sd:76,rf:25},
  {n:'Matilda II (Britain, 1940)',nose:.25,tn:2.9,up:75,lo:78,tf:75,sd:65,rf:20,fd:1},
  {n:'Leopard 2A4 (Germany, 1985, rough armour)',nose:2,tn:3.6,up:400,lo:250,tf:600,sd:70,rf:40},
- {n:'M1 Abrams (USA, 1980, rough armour)',nose:1.8,tn:3.7,up:450,lo:250,tf:650,sd:70,rf:45}];
+ {n:'M1 Abrams (USA, 1980, rough armour)',nose:1.8,tn:3.7,up:450,lo:250,tf:650,sd:70,rf:45},
+{n:'Renault FT (France, 1917, riveted steel)',nose:.6,tn:3.2,up:16,lo:16,tf:22,sd:16,rf:8,fd:0},
+{n:'Panzer III Ausf. J (Germany, 1941)',nose:.3,tn:3,up:50,lo:50,tf:50,sd:30,rf:17,fd:1},
+{n:'Cromwell Mk IV (Britain, 1944)',nose:1.1,tn:3.1,up:64,lo:64,tf:76,sd:32,rf:14},
+{n:'M4A3E2 Sherman Jumbo (USA, 1944)',nose:1.15,tn:3.1,up:100,lo:100,tf:150,sd:38,rf:19},
+{n:'IS-3 (USSR, 1945)',nose:.7,tn:3.15,up:110,lo:110,tf:230,sd:90,rf:30},
+{n:'Maus (Germany, 1944 prototype)',nose:.9,tn:3.1,up:200,lo:200,tf:240,sd:190,rf:60,fd:1},
+{n:'T-72B (USSR, 1985, rough armour, autoloader)',nose:1.9,tn:3.5,up:280,lo:220,tf:500,sd:70,rf:35,noLoader:1},
+{n:'Leclerc (France, 1992, rough armour, autoloader)',nose:1.9,tn:3.6,up:400,lo:250,tf:600,sd:80,rf:40,noLoader:1},
+{n:'Challenger 2 (Britain, 1998, rough armour)',nose:1.9,tn:3.7,up:450,lo:250,tf:700,sd:100,rf:45},
+{n:'Merkava IV (Israel, 2004, rough armour, front engine)',nose:.6,tn:3.5,up:400,lo:250,tf:600,sd:150,rf:45,parts:()=>[
+{n:'Transmission',t:'tr',x:2.1,y:.5,w:1.2,h:.8},{n:'Ammo rack',t:'ammo',x:7.4,y:.5,w:1.5,h:.7},{n:'Fuel',t:'fuel',x:5.3,y:.7,w:1.4,h:1},{n:'Engine',t:'eng',x:.6,y:.7,w:1.4,h:1.1},
+{n:'Driver',t:'crew',x:3.5,y:.8,w:.5,h:.9},{n:'Gunner',t:'crew',x:3.7,y:2,w:.5,h:.85},{n:'Breech',t:'br',x:4.25,y:2.15,w:.7,h:.5},{n:'Loader',t:'crew',x:5.05,y:2,w:.45,h:.85},{n:'Cmdr',t:'crew',x:5.65,y:2,w:.5,h:.85}]}];
 var CHF=[];
 const LAB={i0:90,j0:10,NA:24,MA:28,ke:0},LABG=Array.from({length:28},()=>Array(24).fill(-1));
 var labReady=0;
@@ -137,7 +155,7 @@ const mkC=()=>(TK.parts?TK.parts():[
  {n:'Transmission',t:'tr',x:(TK.fd??TK.nose<1)?.9:8.1,y:.5,w:1.2,h:.8},{n:'Ammo rack',t:'ammo',x:3.4,y:.5,w:1.5,h:.7},
  {n:'Fuel',t:'fuel',x:5.1,y:.7,w:1.4,h:1},{n:'Engine',t:'eng',x:(TK.fd??TK.nose<1)?6.7:6.6,y:.7,w:1.5,h:1.1},
  {n:'Driver',t:'crew',x:Math.max(2.1,TK.nose+.2),y:.8,w:.5,h:.9},{n:'Gunner',t:'crew',x:Math.max(3.6,TK.tn+.2),y:2,w:.5,h:.85},
- {n:'Breech',t:'br',x:4.25,y:2.15,w:.7,h:.5},...(TK.n[0]=='T'&&TK.n[2]=='9'?[]:[{n:'Loader',t:'crew',x:5.05,y:2,w:.45,h:.85}]),{n:'Cmdr',t:'crew',x:5.65,y:2,w:.5,h:.85}
+ {n:'Breech',t:'br',x:4.25,y:2.15,w:.7,h:.5},...(TK.noLoader||(TK.n[0]=='T'&&TK.n[2]=='9')?[]:[{n:'Loader',t:'crew',x:5.05,y:2,w:.45,h:.85}]),{n:'Cmdr',t:'crew',x:5.65,y:2,w:.5,h:.85}
 ]).map(c=>(Object.assign(c,{hp:PART[c.t].hp,max:PART[c.t].hp,heat:0,tur:c.tur??c.y>=2})));
 let trk=100,LG=[],BQ=[],C=mkC(),P=[],F=[],R=[],Q=[],D=[],FB=[],H=[],S2=[],POP=[],tu={dx:0,dy:0,rot:0,vx:0,vy:0,w:0,off:0,burn:0},T=0,paused=0,last=0,sel={m:1,f:0,z:0},drag=null,G=Array.from({length:NR},()=>Array(NC).fill(-1));
 function grp(id,names,key){const el=$(id);el.innerHTML='';names.forEach((k,i)=>{const b=document.createElement('button'),m=key=='m'&&i>0?MT[i-1]:0;b.innerHTML=(m?`<span class="sw" style="background:${m.c}"></span>`:'')+k;b.className=sel[key]===i?'on':'';b.onclick=()=>{sel[key]=i;if(key=='f')setFp();grp(id,names,key);upd()};el.appendChild(b)})}
@@ -431,6 +449,8 @@ await wait(ms)                            pause for ms milliseconds
 reset()                                   reset the tank
 tank('Tiger')                             pick a tank by name or number
 mats()                                    list every material (returns text)
+
+weapon('APFSDS')                          load a library weapon by name or number. weapons() lists them
 LAB COMMANDS (pick the lab first with lab())
 lab()                                     switch to the armour lab, a free-standing slab 24 squares thick (front on the left) and 28 tall, 5.5 cm per square
 armour(c0,r0,c1,r1,'Steel')               fill squares: columns c0..c1 (0 = front face), rows r0..r1 (0 = bottom). 'Erase' removes
@@ -451,6 +471,24 @@ $('hlp').onclick=()=>{$('sout').textContent=HELP};
 $('stp').onclick=()=>{SCR.stop=1};
 $('run').onclick=async()=>{SCR.stop=0;$('sout').textContent='Running...';try{await new AF('A','with(A){'+$('code').value+'\n}')(SAPI);$('sout').textContent='Done.'}catch(e){$('sout').textContent=e.message=='stopped'?'Stopped.':'Error: '+e.message}};
 
+const wr=(a,b,c,d,n)=>rectG(a,b,c,d,mIdx(n));
+const heatLiner=()=>{for(let c=22;c<=31;c++){const w=Math.min(3,(c-22)>>1);if(w>0)wr(c,8-w,c,7+w,'Erase')}wr(32,5,34,10,'Erase')};
+const shell=(cas,fill,x0,x1)=>{wr(6,4,32,11,cas);wr(8,5,26,10,fill);wr(27,7,30,8,'Fuse');wr(33,6,35,9,cas);wr(36,7,37,8,cas)};
+const WEAPONS=[
+{n:'AP shot, solid steel (WW2)',s:{speed:800,size:2},t:'Plain steel shot. Good for testing WW2 armour and slope.',d:()=>{wr(6,5,30,10,'Steel');wr(31,6,33,9,'Steel');wr(34,7,35,8,'Steel')}},
+{n:'APCR (tungsten core, steel jacket)',s:{speed:1000,size:1},t:'Heavy core in a soft jacket. Strong on thin armour.',d:()=>{wr(6,5,26,10,'Steel');wr(14,6,33,9,'Tungsten');wr(34,7,36,8,'Tungsten')}},
+{n:'APDS (tungsten dart, aluminium fins)',s:{speed:1400,size:1},t:'Long thin tungsten dart.',d:()=>{wr(1,5,4,11,'Aluminium');wr(5,7,36,9,'Tungsten');wr(37,8,38,8,'Tungsten')}},
+{n:'APFSDS (depleted uranium long rod)',s:{speed:1500,size:1},t:'Modern long rod at maximum speed.',d:()=>{wr(0,5,2,11,'Aluminium');wr(3,7,41,9,'Depleted U');wr(42,8,43,8,'Depleted U')}},
+{n:'HE shell (impact fuse)',s:{speed:600,size:2,fuse:'Impact'},t:'TNT in a steel casing. Bursts on contact.',d:()=>shell('Steel','TNT')},
+{n:'HE airburst (proximity 1.5 m)',s:{speed:500,size:2,fuse:'Proximity',fp:1.5},t:'Same shell, but it bursts 1.5 m from the tank.',d:()=>shell('Steel','TNT')},
+{n:'HEAT (approximate, no jet yet)',s:{speed:400,size:2,fuse:'Impact'},t:'Casing, RDX and a copper cone liner. The shaped-charge jet is not simulated yet, so it acts as a hollow-cone blast.',d:()=>{wr(6,4,34,11,'Steel');wr(7,5,21,10,'RDX');wr(22,4,31,11,'Copper');heatLiner();wr(35,4,36,11,'Steel');wr(37,7,38,8,'Steel');wr(4,7,5,8,'Fuse')}},
+{n:'Bunker buster (delay fuse)',s:{speed:600,size:2,fuse:'Delay',fp:6},t:'Thick tool-steel case with a 6 ms delay so it goes off after getting in.',d:()=>{wr(8,4,34,11,'Tool steel');wr(10,5,22,10,'RDX');wr(23,7,26,8,'Fuse');wr(35,5,37,10,'Tool steel');wr(38,7,39,8,'Tool steel')}},
+{n:'Nuclear shell (fission core)',s:{speed:500,size:1,fuse:'Impact'},t:'Fission core in a steel case. Use Reset tank afterwards.',d:()=>{wr(8,4,30,11,'Steel');wr(10,5,26,10,'Fission');wr(27,7,28,8,'Fuse');wr(31,6,33,9,'Steel');wr(34,7,35,8,'Steel')}}
+];
+WEAPONS.forEach((w,i)=>{const o=document.createElement('option');o.value=i;o.textContent=w.n;$('wl').appendChild(o)});
+function loadWeapon(q){const i=typeof q=='number'?q:WEAPONS.findIndex(w=>w.n.toLowerCase().includes(String(q).toLowerCase()));if(i<0||i>=WEAPONS.length)throw new Error('Unknown weapon: '+q+' (see weapons())');const w=WEAPONS[i];G.forEach(r=>r.fill(-1));w.d();SAPI.set(Object.assign({fuse:'Impact'},w.s));$('wl').value=i;$('wn').textContent=w.t||''}
+$('wlb').onclick=()=>loadWeapon(+$('wl').value);$('wl').onchange=()=>loadWeapon(+$('wl').value);
+SAPI.weapon=loadWeapon;SAPI.weapons=()=>WEAPONS.map(w=>w.n).join(', ');
 sel.am=1+MT.findIndex(t=>t.n=='Steel');
 const AC=$('ac'),ag=AC.getContext('2d'),ACS=20;let adrag=null;
 function drawA(){ag.clearRect(0,0,AC.width,AC.height);
