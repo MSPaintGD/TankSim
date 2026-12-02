@@ -56,7 +56,7 @@ input[type=range]{flex:1;min-width:110px;accent-color:var(--ac)}
   <div class="row"><label>Angle</label><input id="ang" type="range" min="-10" max="10" step=".1" value="0"><span class="v" id="angv"></span></div>
   <div class="row"><label>Height</label><input id="hgt" type="range" min="0.3" max="3.2" step=".05" value="1.5"><span class="v" id="hgtv"></span></div>
   <div class="row"><label>Armour slow-mo</label><input id="ts" type="range" min="-5.5" max="-3" step=".05" value="-3.2"><span class="v" id="tsl"></span></div>
-  <div class="row"><label>Flight speed</label><input id="fs" type="range" min="-3" max="0" step=".05" value="-1.8"></div>
+  <div class="row"><label>Flight speed</label><input id="fs" type="range" min="-3" max="0" step=".05" value="-2.5"></div>
  </div>
  <div class="row"><button class="go" id="fire">FIRE (space)</button><button id="rst">Reset tank</button><button id="pz">Pause</button><button id="eb">Edit bullet</button></div>
  <div class="stats" id="st"></div>
@@ -83,8 +83,8 @@ const MT=[{n:'Steel',d:7.8,h:1,c:'#8d99a3'},{n:'Tungsten',d:19,h:1.1,c:'#4a4f57'
  {n:'Bismuth',d:9.8,h:.3,c:'#d1b3c4',ec:.02,ks:.5},{n:'Molybdenum',d:10.2,h:.95,c:'#7f8c8d',ec:.12,ks:1.1},{n:'Zirconium',d:6.5,h:.7,c:'#a3b1b8',ec:.2,ks:.9},
  {n:'Obsidian',d:2.6,h:1.15,c:'#5a5278',ec:.01,ks:1.6},
  {n:'Shock lining',d:.8,h:.1,c:'#7fae6e',ec:3,ks:.08},
- {n:'Xenonite',d:30,h:15,c:'#4a5057',ec:2,ks:3,sharp:.75},
- {n:'HXAI',d:35,h:20,c:'#2c3e50',ec:3,ks:3,sharp:.7}];
+ {n:'Xenonite',d:30,h:15,c:'#4a5057',ec:4,ks:3,sharp:.75},
+ {n:'HXAI',d:35,h:20,c:'#2c3e50',ec:5,ks:3,sharp:.7}];
 const ZS=[1,2,3,4];
 const FUSE=[{n:'Impact',l:'-',a:0,b:1,s:1,u:''},{n:'Delay',l:'Delay',a:0,b:40,s:.5,u:' ms'},{n:'Timer',l:'Timer',a:0,b:60,s:.5,u:' ms'},{n:'Proximity',l:'Range',a:.2,b:3,s:.1,u:' m'}];
 const TANKS=[
@@ -111,20 +111,27 @@ TANKS.unshift({n:'Wilhelm Mk2 (400 mm hardened titanium, obsidian-shelled parts)
   {n:'Fuel',t:'fuel',x:6.9,y:.75,w:.8,h:.5,ob:2},{n:'Engine',t:'eng',x:8.1,y:.74,w:.85,h:.6,ob:2},
   {n:'Driver',t:'crew',x:1.5,y:.68,w:.5,h:.9},{n:'Gunner',t:'crew',x:3.6,y:1.62,w:.5,h:.85,tur:1},
   {n:'Breech',t:'br',x:4.2,y:.8,w:.6,h:.45,ob:2,tur:1},{n:'Loader',t:'crew',x:4.6,y:1.62,w:.45,h:.85,tur:1},{n:'Cmdr',t:'crew',x:5.4,y:1.62,w:.5,h:.85,tur:1}]});
-TANKS.splice(1,0,{n:'Wilhelm Mk3 (3 m composite front, layered armour, full shock lining)',nose:1.6,tn:3,up:3000,lo:3000,tf:600,sd:800,rf:500,open:1,deck:1,mount:1,solidGun:1,layers:1,oe:9,tur:[[2.8,2],[3,3.1],[8.9,3.1],[9.4,2]],c0:'#7d8b99',c1:'#9aa7b3',fd:1,
+TANKS.splice(1,0,{n:'Wilhelm Mk3 (3 m front, 2 m rear, HXAI roof and cannon, layered armour, shock lining)',nose:1.6,tn:3,up:3000,lo:3000,tf:1000,sd:2000,tsd:800,rf:500,trf:600,hxRoof:1,hxGun:1,hxTur:1,rest:1,sturdy:6,open:1,deck:1,mount:1,solidGun:1,layers:1,oe:9,tur:[[2.8,2],[3,3.1],[8.9,3.1],[9.4,2]],c0:'#7d8b99',c1:'#9aa7b3',fd:1,
  parts:()=>[
-  {n:'Transmission',t:'tr',x:4.45,y:.88,w:.7,h:.38,ob:2},{n:'Ammo rack',t:'ammo',x:7,y:1.72,w:.9,h:.45,ob:2,tur:1},
-  {n:'Fuel',t:'fuel',x:6.55,y:.88,w:.8,h:.38,ob:2},{n:'Engine',t:'eng',x:7.7,y:.86,w:.8,h:.4,ob:2},
+  {n:'Transmission',t:'tr',x:4.55,y:.88,w:.5,h:.38,ob:2},{n:'Ammo rack',t:'ammo',x:7,y:1.72,w:.9,h:.45,ob:2,tur:1},
+  {n:'Fuel',t:'fuel',x:5.9,y:.88,w:.6,h:.38,ob:2},{n:'Engine',t:'eng',x:6.7,y:.86,w:.7,h:.4,ob:2},
   {n:'Driver',t:'crew',x:4.35,y:1.62,w:.5,h:.85,tur:1},{n:'Gunner',t:'crew',x:5.1,y:1.62,w:.5,h:.85,tur:1},
-  {n:'Breech',t:'br',x:5.55,y:.88,w:.55,h:.38,ob:2,tur:1},{n:'Loader',t:'crew',x:5.75,y:1.62,w:.45,h:.85,tur:1},{n:'Cmdr',t:'crew',x:6.35,y:1.62,w:.5,h:.85,tur:1}]});
+  {n:'Breech',t:'br',x:5.25,y:.88,w:.45,h:.38,ob:2,tur:1},{n:'Loader',t:'crew',x:5.75,y:1.62,w:.45,h:.85,tur:1},{n:'Cmdr',t:'crew',x:6.35,y:1.62,w:.5,h:.85,tur:1}]});
 TANKS.splice(1,0,{n:'Armour lab (draw your own armour)',lab:1,nose:.3,tn:3,up:100,lo:100,tf:100,sd:100,rf:100,c0:'#8d99a3',c1:'#8d99a3',parts:()=>[]});
 TANKS.find(t=>t.n.startsWith('Wilhelm Mk3')).chaff={fx:.2,V:2500,per:3,rounds:6,pts:[[-.25,.7],[-.1,1.25],[.6,1.6],[1.2,1.98],[2.5,2.9],[2.6,3.3],[3.4,3.35],[4.4,3.35],[5.4,3.35],[6.4,3.35],[7.4,3.35],[8.3,3.35]]};
+{const m2=TANKS.find(t=>t.n.startsWith('Wilhelm Mk2'));m2.n='Wilhelm Mk2 (400 mm hardened titanium, obsidian-shelled parts, small titanium chaff)';
+ m2.chaff={fx:.7,V:1100,per:1,rounds:2,N:2,cut:.4,mat:'Titanium',pts:[[.3,1.5],[1.2,2.1],[2.6,2.95]]};
+ TANKS.unshift(Object.assign({},m2,{n:'Wilhelm Mk1 (150 mm steel front, 60 mm sides, plain parts, no chaff)',up:150,lo:120,tf:150,sd:60,rf:40,chaff:null,parts:()=>m2.parts().map(q=>{const r=Object.assign({},q);delete r.ob;return r})}));
+ {const f1=Object.assign({},TANKS[0],{n:'Flea Mk1 (1 mm armour, very weak)',up:1,lo:1,tf:1,sd:1,rf:1,chaff:null});
+ const f2=Object.assign({},f1,{n:'Flea Mk2 (1 mm armour, small cannon, 12-at-once chaff)',bar:[[.9,2.42],[3.3,2.42],[3.3,2.58],[.9,2.58]],
+  chaff:{fx:.1,V:3000,per:1,rounds:4,salvo:12,all:1,cut:1,mat:'HXAI',pts:[[-.5,.5],[-.4,.8],[-.3,1.1],[-.2,1.4],[-.1,1.7],[-.5,2],[-.4,2.3],[-.3,2.6],[-.2,2.9],[-.1,3.2],[1.2,2.1],[2.6,3]]}});
+ TANKS.unshift(f1,f2)}}
 let TK=TANKS[0],HULL=[],TUR=[];
 function geom(){HULL=[[.3,.25],[0,1],[TK.nose,2],[9.4,2],[9.8,1],[9.5,.25]];TUR=TK.tur||[[2.8,2],[TK.tn,2.9],[6.3,2.9],[6.9,2]];if(TK.lab){const x0=-2.7+LAB.i0*PDT-.1,x1=x0+.2+LAB.NA*PDT,y0=LAB.j0*PDT,y1=y0+.2+LAB.MA*PDT;HULL=[[x0,y0],[x0,y1],[x1,y1],[x1,y0]];TUR=[[30,30],[30.1,30],[30.1,30.1]]}}
 geom();
-const BAR=[[-2.6,2.35],[3.3,2.35],[3.3,2.65],[-2.6,2.65]];
+const BARD=[[-2.6,2.35],[3.3,2.35],[3.3,2.65],[-2.6,2.65]];let BAR=BARD;const TH=()=>[TK.tf,TK.trf??TK.rf,TK.tsd??TK.sd,0];
 function pip(P,x,y){let r=0;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r}return r}
-const inTank=(x,y)=>pip(HULL,x,y)||(!tu.off&&pip(TUR,x,y)),near=(x,y,r)=>x>-r&&x<9.8+r&&y>-r&&y<2.9+r;
+const inTank=(x,y)=>pip(HULL,x,y)||(!tu.off&&pip(TUR,x,y)),near=(x,y,r)=>x>-r&&x<9.8+r&&y>-r&&y<(TK.tur?TK.tur[1][1]:2.9)+r;
 const PART={tr:{res:90000,hp:140},ammo:{res:25000,hp:160,ig:40000},fuel:{res:8000,hp:130,ig:24000},eng:{res:140000,hp:220},crew:{res:2500,hp:24},br:{res:110000,hp:160}};
 const mkC=()=>(TK.parts?TK.parts():[
  {n:'Transmission',t:'tr',x:(TK.fd??TK.nose<1)?.9:8.1,y:.5,w:1.2,h:.8},{n:'Ammo rack',t:'ammo',x:3.4,y:.5,w:1.5,h:.7},
@@ -156,26 +163,18 @@ function drawB(){const w=bc.width/NC,h=bc.height/NR;bg.fillStyle=col('--sky');bg
  bg.fillStyle=col('--mut');bg.font='12px system-ui';bg.fillText('nose >',850,14)}
 function say(t){if(LG[0]===t)return;LG.unshift(t);LG.length=Math.min(8,LG.length);$('log').innerHTML=LG.join('<br>')}
 function dmg(c,d){if(c.hp<=0||d<=0)return;if(c.t!='crew'){c.fd=(c.fd||0)+d*3;return}c.hp-=d;if(c.hp<=0){c.hp=0;say(c.n+' knocked out')}}
-function absorb(c,J){const k=PART[c.t];if(c.t=='crew')dmg(c,J/120);if(k.ig){c.heat+=J;if(c.heat>=k.ig&&!c.fire&&!c.spent){c.fire=1;c.burn=0;say(c.n+' ignited after absorbing '+Math.round(c.heat/1000)+' kJ')}}else if(c.t=='eng'&&J>30000&&c.hp<c.max*.5&&!c.fire){c.fire=1;c.burn=0;say('Engine fire')}}
+function absorb(c,J){const k=PART[c.t];if(TK.sturdy)J/=TK.sturdy;if(c.t=='crew')dmg(c,J/120);if(k.ig){c.heat+=J;if(c.heat>=k.ig&&!c.fire&&!c.spent){c.fire=1;c.burn=0;say(c.n+' ignited after absorbing '+Math.round(c.heat/1000)+' kJ')}}else if(c.t=='eng'&&J>30000&&c.hp<c.max*.5&&!c.fire){c.fire=1;c.burn=0;say('Engine fire')}}
 function frag(x,y,vx,vy,m){if(F.length<400)F.push({x,y,vx,vy,m,life:.03,run:0,seen:new Set()})}
 function shellAt(x,y,r){const o=SH,h=.12,gx=((x+5)/h)|0,gy=(y/h)|0;for(let u=gx-1;u<=gx+1;u++)for(let w=gy-1;w<=gy+1;w++){if(u<0||u>=170||w<0||w>=84)continue;for(let j=o.hd[w*170+u];j>=0;j=o.nt[j])if(o.al[j]&&o.g[j]<3&&(o.x[j]-x)**2+(o.y[j]-y)**2<r*r)return true}return false}
 function blocked(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.035);for(let i=1;i<n;i++)if(shellAt(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,.04))return true;return false}
-function shockLiningShield(x0,y0,x1,y1){const o=SH;if(!o||!o.lm)return 1;const LIN=MT.findIndex(t=>t.n=='Shock lining');if(LIN<0)return 1;
- const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/.05)),h=.12;let hits=0;
- for(let i=1;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n,gx=((x+5)/h)|0,gy=(y/h)|0;let found=0;
-  for(let u=gx-1;u<=gx+1&&!found;u++)for(let w=gy-1;w<=gy+1&&!found;w++){if(u<0||u>=170||w<0||w>=84)continue;
-   for(let j=o.hd[w*170+u];j>=0;j=o.nt[j])if(o.al[j]&&o.lm[j]===LIN&&(o.x[j]-x)**2+(o.y[j]-y)**2<.0036){found=1;break}}
-  if(found)hits++}
- return Math.pow(.84,hits)}
-function inside(x,y){if(!inTank(x,y))return false;return !(inPlate(HULL,x,y,HM().map(m=>m+90))&&y<1.95)&&!(!tu.off&&y>=2&&inPlate(TUR,x,y,[TK.tf+90,TK.rf+90,TK.sd+90,0]))}
+function inside(x,y){if(!inTank(x,y))return false;return !(inPlate(HULL,x,y,HM().map(m=>m+90))&&y<1.95)&&!(!tu.off&&y>=2&&inPlate(TUR,x,y,TH().map(v=>v?v+90:0)))}
 function blast(x,y,E,fire){const ins=inside(x,y),cw=Math.cbrt(Math.max(.001,E/4184));shBlast(x,y,E,ins?1.7:1);R.push({x,y,r:0,m:Math.min(8,Math.cbrt(E/60)+.5)});fxBlast(x,y,E,ins);if(ins)S2.push([x,y,Math.min(2,.5+Math.cbrt(E/200))]);
  BQ.push({x,y,E,fire,cw,ins,t:.0007});
  const n=Math.min(140,20+Math.floor(E/25)),m=.003,v=Math.min(1500,Math.sqrt(2*E*1000*.2/(n*m)));for(let i=0;i<n;i++){const a=Math.random()*6.283,sp=v*(.5+Math.random()*.7);frag(x,y,Math.cos(a)*sp,Math.sin(a)*sp,m)}}
 function pressureHit(q){const press=d=>{const Z=Math.max(.35,d/q.cw);return 80/Z+250/(Z*Z)+700/(Z*Z*Z)};
  if(q.y<1.2&&q.x>-1&&q.x<10.8){const P0=press(Math.max(.15,q.y));if(P0>1500){trk-=P0/150;say(trk<=0?'Track broken by blast':'Running gear damaged by blast')}}
- for(const c of C){if(c.tur&&tu.off)continue;const cx=Math.max(c.x,Math.min(q.x,c.x+c.w)),cy=Math.max(c.y,Math.min(q.y,c.y+c.h)),d=Math.hypot(cx-q.x,cy-q.y),wall=blocked(q.x,q.y,c.x+c.w/2,c.y+c.h/2);
-  const linAtten=shockLiningShield(q.x,q.y,c.x+c.w/2,c.y+c.h/2);
-  if(wall&&!q.ins&&linAtten>.25)continue;let cover=(wall?.15:1)*linAtten;for(const o of C)if(o!==c&&(o.t=='eng'||o.t=='br'||o.t=='tr')){const mx=(q.x+cx)/2,my=(q.y+cy)/2;if(mx>o.x&&mx<o.x+o.w&&my>o.y&&my<o.y+o.h)cover*=.4}
+ if(TK.layers)return;for(const c of C){if(c.tur&&tu.off)continue;const cx=Math.max(c.x,Math.min(q.x,c.x+c.w)),cy=Math.max(c.y,Math.min(q.y,c.y+c.h)),d=Math.hypot(cx-q.x,cy-q.y),wall=blocked(q.x,q.y,c.x+c.w/2,c.y+c.h/2);
+  if(wall&&!q.ins)continue;let cover=wall?.15:1;for(const o of C)if(o!==c&&(o.t=='eng'||o.t=='br'||o.t=='tr')){const mx=(q.x+cx)/2,my=(q.y+cy)/2;if(mx>o.x&&mx<o.x+o.w&&my>o.y&&my<o.y+o.h)cover*=.4}
   const over=press(d+.1)*(q.ins?1.6:1)*cover-(c.t=='crew'?200:900);if(over>0){if(q.fire&&d<.8&&PART[c.t].ig)c.heat+=PART[c.t].ig*.6;absorb(c,over*(c.t=='crew'?3:6))}}}
 function boom(p){p.dead=1;killBP(p);if(p.E>0)blast(p.x,p.y,p.E,p.fire);if(p.E>0&&p.nk>1)nuke(p.x,p.y,p.nk);if(p.E>0&&p.rd)RD.push({x:p.x,y:p.y,t:8,r:5})}
 function nuke(x,y,L){const m=L==3?10:7;FB.push({x,y,t:0,m});R.push({x,y,r:0,m:m*2});Q.push([x,y,L==3?8000:2500])}
@@ -191,7 +190,7 @@ function ricochet(p,eh,ang){const d=p.vx*eh.nx+p.vy*eh.ny,tx=p.vx-d*eh.nx,ty=p.v
  const v=Math.hypot(p.vx,p.vy)||1;p.dx=p.vx/v;p.dy=p.vy/v;H.push([p.x,p.y,0]);HI=`Ricochet at ${Math.round(ang)}°`;
  for(let i=0;i<14;i++){const a=Math.atan2(eh.ny,eh.nx)+rnd(-1.2,1.2),s=rnd(3,14);D.push({k:'sp',x:p.x,y:p.y,px:p.x,py:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s+2,t:0,L:rnd(.3,.8)})}}
 function fStep(f){f.run+=Math.hypot(f.x-f.ox,f.y-f.oy);if(f.run>.02&&shellAt(f.x,f.y,.04)){f.dead=1;return}
- for(const c of C)if(!(c.tur&&tu.off)&&!f.seen.has(c)&&f.x>c.x&&f.x<c.x+c.w&&f.y>c.y&&f.y<c.y+c.h){f.seen.add(c);const KE=.5*f.m*(f.vx*f.vx+f.vy*f.vy),J=Math.min(KE,PART[c.t].res);absorb(c,J);if(KE-J<40){f.dead=1;return}const k=Math.sqrt(1-J/KE);f.vx*=k;f.vy*=k}}
+ if(!TK.layers)for(const c of C)if(!(c.tur&&tu.off)&&!f.seen.has(c)&&f.x>c.x&&f.x<c.x+c.w&&f.y>c.y&&f.y<c.y+c.h){f.seen.add(c);const KE=.5*f.m*(f.vx*f.vx+f.vy*f.vy),J=Math.min(KE,PART[c.t].res);absorb(c,J);if(KE-J<40){f.dead=1;return}const k=Math.sqrt(1-J/KE);f.vx*=k;f.vy*=k}}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 // Smoke visuals disabled. This does not change blast, fire, pressure, or damage simulation.
 function sm(x,y,r,L,vx,vy,k){return}
@@ -226,19 +225,19 @@ function partCell(t,a,b,W,H){if(t=='crew')return(Math.hypot(a-(W-1)/2,b-(H-3.5))
  if(t=='tr'){for(const[u,v,r]of[[.33,.5,.34],[.73,.4,.25]]){const d=Math.hypot(a-W*u,b-H*v),R=Math.min(W,H)*r;if(d<R)return d<R*.35?1:0}return edge?3:-1}
  if(t=='br')return a>W*.65?(b>0&&b<H-1&&a%3==0?-1:0):b<2||b>=H-2?0:b==Math.floor(H/2)?-1:0;
  return 0}
-function buildSH(){const AR=[],X0=[],Y0=[],G=[],LY=[],map=new Map(),LYM=TK.layers?['Xenonite','Xenonite','Obsidian','Xenonite'].map(n=>MT.findIndex(t=>t.n==n)):0,LYF=[.2,.6,.8,1],LIN=MT.findIndex(t=>t.n=='Shock lining');
+function buildSH(){BAR=TK.bar||BARD;const AR=[],X0=[],Y0=[],G=[],LY=[],map=new Map(),LYM=TK.layers?['Xenonite','Xenonite','Obsidian','Xenonite'].map(n=>MT.findIndex(t=>t.n==n)):0,LYF=[.2,.6,.8,1],LIN=MT.findIndex(t=>t.n=='Shock lining'),HXI=MT.findIndex(t=>t.n=='HXAI'),LT=200,inPart=(x,y)=>C.some(c=>{const m=(c.ob||0)*PDT+.03;return x>c.x-m&&x<c.x+c.w+m&&y>c.y-m&&y<c.y+c.h+m});
  for(let i=0;i<235;i++)for(let j=0;j<60;j++){const x=-2.7+i*PDT,y=(j+.5)*PDT;let g=-1;
-  if(y<2&&pip(HULL,x,y)&&((inPlate(HULL,x,y,HM())&&!(TK.open&&y>1.55&&x>2.8&&x<(TK.oe||6.9)))||(TK.deck&&((y>1.45&&y<1.6&&x>=2.3&&x<=9.3)||(y>=1.45&&((x>=2.3&&x<=3.25)||(x>=8.7&&x<=9.4)))))))g=0;else if(y>=2&&pip(TUR,x,y)&&inPlate(TUR,x,y,[TK.tf,TK.rf,TK.sd,0]))g=1;else if(y>=2&&pip(BAR,x,y))g=1;
+  if(y<2&&pip(HULL,x,y)&&((inPlate(HULL,x,y,HM())&&!(TK.open&&y>1.55&&x>2.8&&x<(TK.oe||6.9)))||(TK.deck&&((y>1.45&&y<1.6&&x>=2.3&&x<=9.3)||(y>=1.45&&((x>=2.3&&x<=3.25)||(x>=8.7&&x<=9.4)))))))g=0;else if(y>=2&&pip(TUR,x,y)&&inPlate(TUR,x,y,TH()))g=1;else if(y>=2&&pip(BAR,x,y))g=1;
   if(!TK.solidGun&&x<3.4&&Math.abs(y-2.5)<.1)g=-1;if(TK.solidGun&&x>=2.66&&x<2.8&&y>=2&&y<=2.9&&g<0)g=1;if(TK.lab){const ci=i-LAB.i0,cj=j-LAB.j0;g=(ci>=0&&ci<LAB.NA&&cj>=0&&cj<LAB.MA&&LABG[cj][ci]>=0)?0:-1}
-  let lay=-1;if(TK.layers){const inT=g==1&&pip(TUR,x,y);
-   if(g==0||inT){const Pg=inT?TUR:HULL,th=inT?[TK.tf,TK.rf,TK.sd,0]:HM();lay=LYM[1];if(inPlate(Pg,x,y,th))for(let k=0;k<4;k++)if(inPlate(Pg,x,y,th.map(v=>v*LYF[k]))){lay=LYM[k];break}}
-   else if(g<0){if(y<2&&pip(HULL,x,y)){g=0;lay=LIN}
-    else if(y>=2&&pip(TUR,x,y)){g=1;lay=LIN}}}
-  if(g>=0){map.set(i*100+j,X0.length);X0.push(x);Y0.push(y);G.push(g);LY.push(lay);AR.push(lay>=0&&lay===LIN?1200:TK.solidGun&&pip(BAR,x,y)&&!pip(TUR,x,y)?300:g&&y<2.9&&pip(TUR,x,y)?TK.tf:x<TK.nose+.3?Math.max(TK.up,TK.lo):y>1.85||y<.4?TK.rf*2:TK.sd)}}
+  let lay=-1;if(TK.layers){const inT=g==1&&pip(TUR,x,y);if(TK.hxGun&&g==1&&!inT&&pip(BAR,x,y))lay=HXI;
+   if(g==0||inT){const Pg=inT?TUR:HULL,th=inT?TH():HM();lay=LYM[1];if(inPlate(Pg,x,y,th))for(let k=0;k<4;k++)if(inPlate(Pg,x,y,th.map(v=>v*LYF[k]))){lay=LYM[k];break}if(HXI>=0&&TK.hxRoof&&(inT?(TK.hxTur||inPlate(TUR,x,y,[0,TK.trf||0,0,0])):inPlate(HULL,x,y,[0,0,TK.rf,0,0,0])))lay=HXI;if(!inT&&y>1.45&&y<1.6&&x>3.25&&x<8.7)lay=LIN}
+   else if(g<0&&!inPart(x,y)){if(y<2&&pip(HULL,x,y)&&!(TK.open&&y>1.4&&x>2.8&&x<(TK.oe||6.9))&&inPlate(HULL,x,y,HM().map(v=>v+LT))){g=0;lay=LIN}
+    else if(y>=2&&pip(TUR,x,y)&&inPlate(TUR,x,y,TH().map(v=>v?v+LT:0))){g=1;lay=LIN}}}
+  if(g>=0){map.set(i*100+j,X0.length);X0.push(x);Y0.push(y);G.push(g);LY.push(lay);AR.push(lay>=0&&lay===LIN?800:TK.solidGun&&pip(BAR,x,y)&&!pip(TUR,x,y)?300:g&&y<2.9&&pip(TUR,x,y)?TK.tf:x<TK.nose+.3?Math.max(TK.up,TK.lo):y>1.85||y<.4?TK.rf*2:TK.sd)}}
  const TP=X0.map(()=>-1),PI=X0.map(()=>-1),pb=[],nHull=X0.length;
  for(let ci=0;ci<C.length;ci++){const c=C[ci],RG=c.ob||0,OBS=MT.findIndex(t=>t.n=='Obsidian'),W=Math.floor(c.w/PDT),Hn=Math.floor(c.h/PDT),at=new Map();
-  for(let a=0;a<W+2*RG;a++)for(let b=0;b<Hn+2*RG;b++){const ia=a-RG,ib=b-RG,inn=ia>=0&&ia<W&&ib>=0&&ib<Hn,x=c.x+(ia+.5)*PDT,y=c.y+(ib+.5)*PDT,k=inn?partCell(c.t,ia,ib,W,Hn):OBS;if(k<0||X0.some((v,q)=>G[q]!=3&&LY[q]!==LIN&&(v-x)**2+(Y0[q]-y)**2<.0049))continue;
-   at.set(a*100+b,X0.length);X0.push(x);Y0.push(y);G.push(c.t=='crew'?4:3);AR.push(60);TP.push(k);PI.push(inn?ci:-1)}
+  for(let a=0;a<W+2*RG;a++)for(let b=0;b<Hn+2*RG;b++){const ia=a-RG,ib=b-RG,inn=ia>=0&&ia<W&&ib>=0&&ib<Hn,x=c.x+(ia+.5)*PDT,y=c.y+(ib+.5)*PDT;let k=inn?partCell(c.t,ia,ib,W,Hn):(TK.layers?LIN:OBS);if(k<0&&inn&&TK.layers)k=LIN;if(k<0||X0.some((v,q)=>G[q]!=3&&LY[q]!==LIN&&(v-x)**2+(Y0[q]-y)**2<.0049))continue;
+   at.set(a*100+b,X0.length);X0.push(x);Y0.push(y);G.push(c.t=='crew'&&k!=LIN?4:3);AR.push(60);TP.push(k);PI.push(inn?ci:-1)}
   for(const[key,i]of at){const a=(key/100)|0,b=key%100;for(const[da,db]of[[1,0],[0,1],[1,1],[1,-1]]){const j=at.get((a+da)*100+b+db);if(j!==undefined&&b+db>=0)pb.push([i,j])}}}
  if(TK.mount)for(let i=nHull;i<X0.length;i++)for(let j=0;j<nHull;j++){if(G[j]>1)continue;const dx=X0[i]-X0[j],dy=Y0[i]-Y0[j];if(dx*dx+dy*dy<.0144)pb.push([i,j])}
  const n=X0.length,b0=[],b1=[],br=[];
@@ -247,23 +246,24 @@ function buildSH(){const AR=[],X0=[],Y0=[],G=[],LY=[],map=new Map(),LYM=TK.layer
  const CAP=n+14000,BC=b0.length+56000,cp=(a,L,T)=>{const r=new T(L);r.set(a);return r};
  SH={arm:AR,n,m:n,cap:CAP,act:0,x:cp(X0,CAP,Float64Array),y:cp(Y0,CAP,Float64Array),x0:Float64Array.from(X0),y0:Float64Array.from(Y0),vx:new Float64Array(CAP),vy:new Float64Array(CAP),ax:new Float64Array(CAP),ay:new Float64Array(CAP),mm:new Float64Array(CAP).fill(MP),
   al:new Uint8Array(CAP).fill(1),fz:cp(Y0.map(v=>v<.6?1:0),CAP,Uint8Array),g:cp(G,CAP,Uint8Array),nb:new Int16Array(CAP),ht:new Uint8Array(CAP),cm:new Uint16Array(CAP),sw:[],tp:cp(TP.concat(Array(CAP-n).fill(-1)),CAP,Int8Array),pi:Int8Array.from(PI.concat(Array(CAP-n).fill(-1))),sp:new Uint8Array(CAP),ch:new Uint8Array(CAP),lc:new Int32Array(CAP),nbc:new Uint8Array(CAP),sc:0,nt:new Int32Array(CAP),hd:new Int32Array(170*84),
-  ti:G.map((g,i)=>g==1?i:-1).filter(i=>i>=0),B0:cp(b0,BC,Int32Array),B1:cp(b1,BC,Int32Array),BR:cp(br,BC,Float64Array),BK:new Float64Array(BC).fill(KS),BE:Float64Array.from({length:BC},(_,k)=>k<b0.length?BRK*Math.max(1,Math.min(3,Math.max(AR[b0[k]],G[b0[k]]<3?150:0)/50)):BRK),BC:new Float64Array(BC).fill(BD),BA:cp(new Uint8Array(b0.length).fill(1),BC,Uint8Array),NB:b0.length};
+  ti:G.map((g,i)=>g==1?i:-1).filter(i=>i>=0),B0:cp(b0,BC,Int32Array),B1:cp(b1,BC,Int32Array),BR:cp(br,BC,Float64Array),BK:new Float64Array(BC).fill(KS),BE:Float64Array.from({length:BC},(_,k)=>k<b0.length?BRK*Math.max(1,Math.min(3,Math.max(AR[b0[k]],G[b0[k]]<3?150:0)/50)):BRK),BC:new Float64Array(BC).fill(BD),BA:cp(new Uint8Array(b0.length).fill(1),BC,Uint8Array),NB:b0.length,NB0:b0.length};
  for(let i=0;i<n;i++)if(G[i]==3)SH.mm[i]=MP*Math.max(.35,MT[TP[i]].d/7.8);else if(G[i]==4)SH.mm[i]=MP*.13;
  for(let k=0;k<b0.length;k++)if(G[b0[k]]==4){SH.BK[k]=KS*.065;SH.BC[k]=BD*.13;SH.BE[k]=.09}
  for(let k=0;k<b0.length;k++)if(G[b0[k]]==3){const r=Math.min(SH.mm[b0[k]],SH.mm[b1[k]])/MP;SH.BK[k]*=r*.8;SH.BC[k]*=r;SH.BE[k]=Math.max(.04,(EC[TP[b0[k]]]??MT[TP[b0[k]]].ec??.1)*.4),SH.BK[k]*=.6}
- if(TK.lab)labProps(b0,b1,n,G);if(TK.layers)layerProps(b0,b1,n,G,LY)}
+ if(TK.lab)labProps(b0,b1,n,G);if(TK.layers)layerProps(b0,b1,n,G,LY);if(TK.sturdy)toughen(b0,b1,n,G)}
 var CUTM=null;
-function chaffCut(b,j){const o=SH;if(o.sc-o.lc[b]<20)return;if(!CUTM)CUTM={hx:MT.findIndex(t=>t.n=='HXAI'),xe:MT.findIndex(t=>t.n=='Xenonite'),ti:MT.findIndex(t=>t.n=='Titanium')};
- const tough=q=>o.tp[q]==CUTM.hx||((o.tp[q]==CUTM.xe||o.tp[q]==CUTM.ti)&&o.nbc[q]>=6);
+function chRefl(j){if(TK.chaff&&TK.chaff.all)return false;const o=SH;if(!CUTM)CUTM={hx:MT.findIndex(t=>t.n=='HXAI'),xe:MT.findIndex(t=>t.n=='Xenonite'),ti:MT.findIndex(t=>t.n=='Titanium')};return o.tp[j]==CUTM.hx||(o.tp[j]==CUTM.xe&&o.nbc[j]>=6)}
+function chaffCut(b,j){const o=SH;if(o.sc-o.lc[b]<20)return;if(TK.chaff&&TK.chaff.cut!=null&&Math.random()>TK.chaff.cut)return;if(!CUTM)CUTM={hx:MT.findIndex(t=>t.n=='HXAI'),xe:MT.findIndex(t=>t.n=='Xenonite'),ti:MT.findIndex(t=>t.n=='Titanium')};
+ const tough=q=>!(TK.chaff&&TK.chaff.all)&&(o.tp[q]==CUTM.hx||((o.tp[q]==CUTM.xe||o.tp[q]==CUTM.ti)&&o.nbc[q]>=6));
  if(tough(j))return;o.lc[b]=o.sc;const p=P.find(q=>!q.chaff&&j>=q.i0&&j<q.i1);if(!p)return;
  if(!p.cut){p.cut=1;p.E=0;p.nk=0;p.rd=0;p.fuse=0;const sp=Math.hypot(p.vx,p.vy);for(let q=p.i0;q<p.i1;q++){if(!o.al[q]||tough(q))continue;o.vx[q]*=.75;o.vy[q]+=(Math.random()-.5)*.3*sp}}
  for(let k=p.k0;k<p.k1;k++){if(!o.BA[k])continue;const u=o.B0[k],v=o.B1[k];if(tough(u)||tough(v))continue;const mx=(o.x[u]+o.x[v])/2-o.x[b],my=(o.y[u]+o.y[v])/2-o.y[b];if(mx*mx+my*my<.05)o.BA[k]=0}}
 function chInit(){const c=TK.chaff;CHF=c?c.pts.map(a=>({x:a[0],y:a[1],a:c.rounds})):[]}
-function spawnPiece(x,y,vx,vy,mi){const o=SH,N=3,nc=N*N;if(o.m+nc>o.cap||o.NB+nc*4>o.B0.length)return;const i0=o.m,sp=Math.hypot(vx,vy),dx=vx/sp,dy=vy/sp,mass=MT[mi].d*.0025,ks=MT[mi].ks||1;
+function spawnPiece(x,y,vx,vy,mi){const o=SH,N=(TK.chaff&&TK.chaff.N)||3,nc=N*N;if(o.m+nc>o.cap||o.NB+nc*4>o.B0.length)return;const i0=o.m,sp=Math.hypot(vx,vy),dx=vx/sp,dy=vy/sp,mass=MT[mi].d*.0025,ks=MT[mi].ks||1;
  for(let q=0;q<nc;q++){const a=q%N,b=(q/N)|0,i=i0+q,u=(a-(N-1)/2)*BCS,w=(b-(N-1)/2)*BCS;o.x[i]=x+dx*u+dy*w;o.y[i]=y+dy*u-dx*w;o.vx[i]=vx;o.vy[i]=vy;o.mm[i]=mass;o.sp[i]=Math.round((MT[mi].sharp||0)*100);o.ch[i]=1;o.tp[i]=mi;o.g[i]=2;o.al[i]=1;o.fz[i]=0;o.ht[i]=0}
  for(let q=0;q<nc;q++){const a=q%N,b=(q/N)|0;for(const[d0,d1]of[[1,0],[0,1],[1,1],[1,-1]]){const a2=a+d0,b2=b+d1;if(a2<0||a2>=N||b2<0||b2>=N)continue;const i=i0+q,j=i0+a2+b2*N,k=o.NB++,K=mass*6.25e8;o.B0[k]=i;o.B1[k]=j;o.BR[k]=Math.hypot(o.x[j]-o.x[i],o.y[j]-o.y[i]);o.BK[k]=K*ks;o.BE[k]=MT[mi].ec;o.BC[k]=.6*Math.sqrt(K*ks*mass/2);o.BA[k]=1}}
  o.m+=nc;P.push({area:.0016,x,y,vx,vy,nx:-9,m:mass*nc,E:0,nk:0,rd:0,fire:0,fuse:0,fp:0,i0,i1:o.m,tr:[],chaff:1})}
-function chaffAI(){const c=TK.chaff,o=SH;if(!c||!o||!CHF.length)return;const mi=MT.findIndex(t=>t.n=='HXAI');if(mi<0)return;
+function chaffAI(){const c=TK.chaff,o=SH;if(!c||!o||!CHF.length)return;const mi=MT.findIndex(t=>t.n==(c.mat||'HXAI'));if(mi<0)return;
  for(const p of P){if(p.dead||p.chaff||p.cf||p.vx<50||p.x>c.fx)continue;p.cf=1;
   const sp=Math.hypot(p.vx,p.vy),dx=p.vx/sp,dy=p.vy/sp;let ext=.4;for(let i=p.i0;i<p.i1;i++)ext=Math.max(ext,Math.abs((o.x[i]-p.x)*dx+(o.y[i]-p.y)*dy));
   const tHit=(c.fx-(p.x+ext))/p.vx,V=c.V,cand=[];
@@ -271,20 +271,25 @@ function chaffAI(){const c=TK.chaff,o=SH;if(!c||!o||!CHF.length)return;const mi=
    const mx=p.x+p.vx*t,my=p.y+p.vy*t;let ok=true;for(let s=1;s<=24&&ok;s++){const qx=l.x+(mx-l.x)*s/24,qy=l.y+(my-l.y)*s/24;if((qy<2.05&&pip(HULL,qx,qy))||pip(TUR,qx,qy))ok=false}
    if(ok)cand.push({l,t,mx,my})}
   cand.sort((u,w)=>u.t-w.t);
-  const q=cand[0];if(q){q.l.a--;const vx=(q.mx-q.l.x)/q.t,vy=(q.my-q.l.y)/q.t,e=(Math.random()-.5)*.002,ce=Math.cos(e),se=Math.sin(e);spawnPiece(q.l.x,q.l.y,vx*ce-vy*se,vx*se+vy*ce,mi)}}}
+  for(const q of cand.slice(0,c.salvo||1)){q.l.a--;const vx=(q.mx-q.l.x)/q.t,vy=(q.my-q.l.y)/q.t,e=(Math.random()-.5)*.002,ce=Math.cos(e),se=Math.sin(e);spawnPiece(q.l.x,q.l.y,vx*ce-vy*se,vx*se+vy*ce,mi)}}}
 function layerProps(b0,b1,n,G,LY){const o=SH,LIN=MT.findIndex(t=>t.n=='Shock lining');o.lm=new Int8Array(o.cap).fill(-1);
  for(let q=0;q<LY.length;q++){const m=LY[q];if(m<0)continue;o.lm[q]=m;o.mm[q]=MP*Math.max(.12,MT[m].d/7.8)}
  for(let k=0;k<b0.length;k++){const i=b0[k],j=b1[k],mi=o.lm[i],mj=o.lm[j];if(mi<0&&mj<0)continue;const f=(G[i]>=3||G[j]>=3)?.25:1,r=Math.min(o.mm[i],o.mm[j])/MP,ks=Math.min(mi>=0?(MT[mi].ks||1):1,mj>=0?(MT[mj].ks||1):1);o.BK[k]=KS*r*ks*f;o.BC[k]=BD*r*Math.sqrt(ks)*((mi==LIN||mj==LIN)?6:1);if(mi>=0&&mj>=0)o.BE[k]=Math.min(EC[mi]??MT[mi].ec??.1,EC[mj]??MT[mj].ec??.1)}}
+function toughen(b0,b1,n,G){const o=SH,f=TK.sturdy,LIN=MT.findIndex(t=>t.n=='Shock lining');for(let i=0;i<n;i++){if(G[i]>=3)o.mm[i]*=f;else if(o.lm&&o.lm[i]>=0&&o.lm[i]!=LIN)o.mm[i]*=f}
+ for(let k=0;k<b0.length;k++){const i=b0[k],j=b1[k],pi=G[i]>=3,pj=G[j]>=3,si=pi||(o.lm&&o.lm[i]>=0&&o.lm[i]!=LIN),sj=pj||(o.lm&&o.lm[j]>=0&&o.lm[j]!=LIN);
+  if(si&&sj){o.BK[k]*=f;o.BC[k]*=f;o.BE[k]=Math.max(o.BE[k]*3,5)}else if(si||sj)o.BE[k]=Math.max(o.BE[k]*3,.5)}}
 function labProps(b0,b1,n,G){const o=SH;o.lm=new Int8Array(o.cap).fill(-1);
  for(let q=0;q<n;q++){if(G[q]>1)continue;const ci=Math.round((o.x0[q]+2.7)/PDT)-LAB.i0,cj=Math.round(o.y0[q]/PDT-.5)-LAB.j0;if(ci<0||ci>=LAB.NA||cj<0||cj>=LAB.MA)continue;const m=LABG[cj][ci];if(m<0)continue;o.lm[q]=m;o.mm[q]=MP*Math.max(.12,MT[m].d/7.8);if(cj==LAB.MA-1)o.fz[q]=1}
  for(let k=0;k<b0.length;k++){const i=b0[k],j=b1[k];if(o.lm[i]<0||o.lm[j]<0)continue;const mi=o.lm[i],mj=o.lm[j],r=Math.min(o.mm[i],o.mm[j])/MP;o.BK[k]=KS*r*Math.min(MT[mi].ks||1,MT[mj].ks||1);o.BC[k]=BD*r;o.BE[k]=Math.min(EC[mi]??MT[mi].ec??.1,EC[mj]??MT[mj].ec??.1)}}
-function shStep(dt){const o=SH,m=o.m,n=o.n,x=o.x,y=o.y,vx=o.vx,vy=o.vy,ax=o.ax,ay=o.ay,al=o.al,mm=o.mm,fz=o.fz,LIN=MT.findIndex(t=>t.n=='Shock lining');o.sc++;ax.fill(0);ay.fill(-9.81);for(let i=0;i<n;i++){const ex=x[i]-o.x0[i],ey=y[i]-o.y0[i];if(ex*ex+ey*ey<.0121)ay[i]=0}
+function shStep(dt){const o=SH,m=o.m,n=o.n,x=o.x,y=o.y,vx=o.vx,vy=o.vy,ax=o.ax,ay=o.ay,al=o.al,mm=o.mm,fz=o.fz;o.sc++;ax.fill(0);ay.fill(-9.81);for(let i=0;i<n;i++){const ex=x[i]-o.x0[i],ey=y[i]-o.y0[i];if(ex*ex+ey*ey<.0121)ay[i]=0}
  for(let b=0;b<o.NB;b++){if(!o.BA[b])continue;const i=o.B0[b],j=o.B1[b];if(!al[i]||!al[j]){o.BA[b]=0;continue}
   const dx=x[j]-x[i],dy=y[j]-y[i],r=Math.hypot(dx,dy)+1e-12,R=o.BR[b];if((r-R)/R>o.BE[b]){o.BA[b]=0;continue}
   const nx=dx/r,ny=dy/r,f=o.BK[b]*(r-R)+o.BC[b]*((vx[j]-vx[i])*nx+(vy[j]-vy[i])*ny);ax[i]+=f*nx/mm[i];ay[i]+=f*ny/mm[i];ax[j]-=f*nx/mm[j];ay[j]-=f*ny/mm[j]}
  for(const w of o.sw){const r0=w.r;w.r+=w.c*dt;for(let j=0;j<m;j++){if(!al[j])continue;const dx=x[j]-w.x,dy=y[j]-w.y,r=Math.hypot(dx,dy);if(r<r0||r>=w.r)continue;
-   let dv=Math.min(250,.6*w.conf*Math.pow(w.E,.67)/((r+.3)*(r+.3)));if(o.lm&&o.lm[j]===LIN)dv*=.05;if(o.g[j]>=3){dv*=(o.g[j]==3?.8:1.5)*shockLiningShield(w.x,w.y,x[j],y[j]);if(dv>12)fz[j]=0}else if(j<n){dv=dv*Math.min(.8,32/o.arm[j])-20;if(dv<12)continue}if(dv>150)fz[j]=0;vx[j]+=dv*dx/(r||1);vy[j]+=dv*dy/(r||1)}}
+   let dv=Math.min(250,.6*w.conf*Math.pow(w.E,.67)/((r+.3)*(r+.3)));if(o.g[j]>=3){if(TK.layers)continue;dv*=o.g[j]==3?.8:1.5;if(dv>12)fz[j]=0}else if(j<n){dv=dv*Math.min(.8,32/o.arm[j])-20;if(dv<12)continue}if(dv>150)fz[j]=0;vx[j]+=dv*dx/(r||1);vy[j]+=dv*dy/(r||1)}}
  if(o.sw.length)o.sw=o.sw.filter(w=>w.r<w.R);
+ if(TK.rest&&!tu.off){for(let i=0;i<n;i++){if(!al[i]||fz[i]||o.g[i]>=4)continue;const ex=x[i]-o.x0[i],ey=y[i]-o.y0[i];if(ex*ex+ey*ey>1)continue;ax[i]-=1e6*ex+1500*vx[i];ay[i]-=1e6*ey+1500*vy[i]}
+  if(o.sc%64==0)for(let b=0;b<o.NB0;b++){if(o.BA[b])continue;const i=o.B0[b],j=o.B1[b];if(!al[i]||!al[j]||o.g[i]>1||o.g[j]>1)continue;const a=x[i]-o.x0[i],c=y[i]-o.y0[i],d=x[j]-o.x0[j],e=y[j]-o.y0[j];if(a*a+c*c<9e-4&&d*d+e*e<9e-4&&vx[i]*vx[i]+vy[i]*vy[i]<25&&vx[j]*vx[j]+vy[j]*vy[j]<25)o.BA[b]=1}}
  const h=.12,GW=170,GH=84,hd=o.hd,RC=.05;hd.fill(-1);
  for(let j=0;j<n;j++){if(!al[j])continue;const gx=((x[j]+5)/h)|0,gy=(y[j]/h)|0;if(gx<0||gx>=GW||gy<0||gy>=GH||y[j]<0)continue;const c=gy*GW+gx;o.nt[j]=hd[c];hd[c]=j}
  for(let i=0;i<n;i++){if(!al[i])continue;const gx=((x[i]+5)/h)|0,gy=(y[i]/h)|0;if(gx<0||gx>=GW||gy<0||gy>=GH||y[i]<0)continue;
@@ -297,18 +302,18 @@ function shStep(dt){const o=SH,m=o.m,n=o.n,x=o.x,y=o.y,vx=o.vx,vy=o.vy,ax=o.ax,a
    for(let j=hd[w*GW+u];j>=0;j=o.nt[j]){const dx=x[b]-x[j],dy=y[b]-y[j],r2=dx*dx+dy*dy;if(r2>=RO2*sf*sf||r2<1e-14)continue;
     const r=Math.sqrt(r2),nx=dx/r,ny=dy/r,f=mm[b]*6.25e8*kc*(RO*sf-r)-.4*mm[b]*2.5e4*((vx[b]-vx[j])*nx+(vy[b]-vy[j])*ny);if(f<=0)continue;
     ax[b]+=f*nx/mm[b];ay[b]+=f*ny/mm[b];if(!fz[j]){ax[j]-=f*nx/mm[j];ay[j]-=f*ny/mm[j]}else if(f>(o.g[j]>=3?5e4:5e5))fz[j]=0;if(o.ch[b]&&j>=n&&!o.ch[j])chaffCut(b,j);o.ht[b]=1}}}
- for(let b=n;b<m;b++){if(!al[b]||!o.ch[b])continue;for(let j=n;j<m;j++){if(!al[j]||o.ch[j])continue;const dx=x[b]-x[j],dy=y[b]-y[j],r2=dx*dx+dy*dy;if(r2>=.005625||r2<1e-14)continue;chaffCut(b,j);
+ for(let b=n;b<m;b++){if(!al[b]||!o.ch[b])continue;for(let j=n;j<m;j++){if(!al[j]||o.ch[j])continue;const dx=x[b]-x[j],dy=y[b]-y[j],r2=dx*dx+dy*dy;if(r2>=.005625||r2<1e-14)continue;if(chRefl(j)){const r=Math.sqrt(r2),nx=dx/r,ny=dy/r,vr=(vx[b]-vx[j])*nx+(vy[b]-vy[j])*ny;if(vr<0){vx[b]-=1.9*vr*nx;vy[b]-=1.9*vr*ny}x[b]+=nx*(.0751-r);y[b]+=ny*(.0751-r);continue}chaffCut(b,j);
    const r=Math.sqrt(r2),nx=dx/r,ny=dy/r,f=mm[b]*6.25e8*2*(.075-r)-.4*mm[b]*2.5e4*((vx[b]-vx[j])*nx+(vy[b]-vy[j])*ny);if(f<=0)continue;ax[j]-=f*nx/mm[j];ay[j]-=f*ny/mm[j]}}
  for(let i=0;i<m;i++){if(!al[i]||fz[i])continue;vx[i]+=ax[i]*dt;vy[i]+=ay[i]*dt;if(o.g[i]>=3){const s=Math.hypot(vx[i],vy[i]);if(s>150){vx[i]*=150/s;vy[i]*=150/s}}x[i]+=vx[i]*dt;y[i]+=vy[i]*dt;
   if(y[i]<.03){y[i]=.03;if(vy[i]<0)vy[i]*=-.25;vx[i]*=1-Math.min(.5,dt*500)}if(y[i]>60||x[i]<-40||x[i]>40)al[i]=0}}
 function shFx(){const o=SH;for(let i=0;i<o.m;i++){if(!o.al[i]||o.g[i]==4)continue;const s2=o.vx[i]*o.vx[i]+o.vy[i]*o.vy[i];if(s2<900)continue;if(i<o.n&&(s2<3600||(o.x[i]-o.x0[i])**2+(o.y[i]-o.y0[i])**2<.04))continue;
-  for(let k=0;k<C.length;k++){const c=C[k];if((o.cm[i]>>k)&1||(c.tur&&tu.off)||(o.g[i]==3&&o.pi[i]===k))continue;if(o.x[i]>c.x&&o.x[i]<c.x+c.w&&o.y[i]>c.y&&o.y[i]<c.y+c.h){o.cm[i]|=1<<k;const KE=.5*o.mm[i]*s2,J=Math.min(KE,PART[c.t].res),q=Math.sqrt(1-J/KE);absorb(c,J*(i<o.n?(c.t=='crew'?.5:.12):1));if(i<o.n&&c.t!='crew'&&!c.ko)c.fd=(c.fd||0)+J/PART[c.t].res*c.max*.6;o.vx[i]*=q;o.vy[i]*=q}}}}
+  for(let k=0;k<C.length;k++){const c=C[k];if((o.cm[i]>>k)&1||(c.tur&&tu.off)||(o.g[i]==3&&o.pi[i]===k))continue;if(o.x[i]>c.x&&o.x[i]<c.x+c.w&&o.y[i]>c.y&&o.y[i]<c.y+c.h){o.cm[i]|=1<<k;const KE=.5*o.mm[i]*s2,J=Math.min(KE,PART[c.t].res),q=Math.sqrt(1-J/KE);absorb(c,J*(i<o.n?(c.t=='crew'?.5:.12):1));if(i<o.n&&c.t!='crew'&&!c.ko)c.fd=(c.fd||0)+J/PART[c.t].res*c.max*.6/(TK.sturdy||1);o.vx[i]*=q;o.vy[i]*=q}}}}
 function partDmg(){const o=SH,n=o.n,nc=C.length,tot=new Float64Array(nc),kept=new Float64Array(nc),par=new Int32Array(n),sz=new Int32Array(n),mx=new Int32Array(n);
  const fd=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a};
  const build=()=>{for(let i=0;i<n;i++)par[i]=i;for(let b=0;b<o.NB;b++){if(!o.BA[b])continue;const i=o.B0[b],j=o.B1[b];if(i>=n||j>=n||o.pi[i]<0||o.pi[i]!==o.pi[j]||!o.al[i]||!o.al[j])continue;const a=fd(i),c=fd(j);if(a!==c)par[a]=c}};
  if(!o.ic){build();o.ic=new Int32Array(n);for(let i=0;i<n;i++)o.ic[i]=o.pi[i]<0?-1:fd(i)}
  if(!o.pk)o.pk=new Float32Array(n);const trm=new Float64Array(nc);
- build();for(let i=0;i<n;i++)if(o.pi[i]>=0){const k=o.pi[i];tot[k]++;if(o.al[i])sz[fd(i)]++;if(C[k].t=='crew'){const sp=o.al[i]?Math.hypot(o.vx[i],o.vy[i]):99;if(sp>o.pk[i])o.pk[i]=sp;if(o.pk[i]>40)trm[k]++}}
+ build();for(let i=0;i<n;i++)if(o.pi[i]>=0){const k=o.pi[i];tot[k]++;if(o.al[i])sz[fd(i)]++;if(C[k].t=='crew'){const sp=o.al[i]?Math.hypot(o.vx[i],o.vy[i]):99;if(sp>o.pk[i])o.pk[i]=sp;if(o.pk[i]>40*(TK.sturdy||1))trm[k]++}}
  for(let i=0;i<n;i++)if(o.pi[i]>=0&&o.al[i]){const s=sz[fd(i)],x=o.ic[i];if(s>mx[x])mx[x]=s}
  for(let x=0;x<n;x++)if(mx[x]>0)kept[o.pi[x]]+=mx[x];
  for(let k=0;k<nc;k++){const c=C[k];if(c.ko||(c.tur&&tu.off)||!tot[k])continue;const fr=Math.min(1,c.t=='crew'?Math.max((1-kept[k]/tot[k])*3,trm[k]/tot[k]*3):(1-kept[k]/tot[k])*2.2);
@@ -319,7 +324,7 @@ function partDmg(){const o=SH,n=o.n,nc=C.length,tot=new Float64Array(nc),kept=ne
 function fit(){const o=SH;let n=0,cx=0,cy=0,qx=0,qy=0;for(const i of o.ti)if(o.al[i]){n++;cx+=o.x[i];cy+=o.y[i];qx+=o.x0[i];qy+=o.y0[i]}if(!n)return;cx/=n;cy/=n;qx/=n;qy/=n;let s=0,c=0;
  for(const i of o.ti)if(o.al[i]){const a=o.x0[i]-qx,b=o.y0[i]-qy,u=o.x[i]-cx,w=o.y[i]-cy;s+=a*w-b*u;c+=a*u+b*w}
  const a=Math.atan2(s,c),rx=4.8-qx,ry=2.4-qy;tu.rot=a;tu.dx=cx+rx*Math.cos(a)-ry*Math.sin(a)-4.8;tu.dy=cy+rx*Math.sin(a)+ry*Math.cos(a)-2.4}
-function shBlast(x,y,E,conf){SH.sw.push({x,y,E,conf,r:0,c:800,R:.25+Math.cbrt(E)*.12})}
+function shBlast(x,y,E,conf){SH.live=1;SH.sw.push({x,y,E,conf,r:0,c:800,R:.25+Math.cbrt(E)*.12})}
 function detach(){const o=SH;for(let i=0;i<o.n;i++)if(o.al[i]&&o.g[i]>=3&&o.y0[i]>=2){o.fz[i]=0;o.vx[i]+=tu.vx-tu.w*(o.y[i]-2.4);o.vy[i]+=tu.vy+tu.w*(o.x[i]-4.8)}for(let b=0;b<o.NB;b++)if(o.BA[b]&&o.g[o.B0[b]]!=o.g[o.B1[b]]){o.BA[b]=0;o.nb[o.B0[b]]--;o.nb[o.B1[b]]--}
  for(const i of o.ti)if(o.al[i]){o.fz[i]=0;o.vx[i]+=tu.vx-tu.w*(o.y[i]-2.4);o.vy[i]+=tu.vy+tu.w*(o.x[i]-4.8)}}
 function drawSH(){const o=SH,s=PDT*K*1.04,bs=BCS*K*1.04;if(TK.lab)labStats();for(let i=0;i<o.n;i++){if(!o.al[i])continue;if(o.g[i]==2&&(MT[o.tp[i]].pw||MT[o.tp[i]].fz))continue;const h=Math.min(1,(Math.abs(o.vx[i])+Math.abs(o.vy[i]))/150);
@@ -332,14 +337,14 @@ function fire(){const b=bullet();if(!b)return;const o=SH,z=ZS[sel.z],z3=z*z*z,ce
  cells.forEach((c,q)=>{const i=i0+q,u=(c[0]-ccx)*BCS,w=(c[1]-ccy)*BCS;o.x[i]=wx+dx*u+dy*w;o.y[i]=wy+dy*u-dx*w;o.vx[i]=dx*v;o.vy[i]=dy*v;o.mm[i]=MT[c[2]].d*.0025*z;o.sp[i]=Math.round((MT[c[2]].sharp||0)*100);o.tp[i]=c[2];o.g[i]=2;o.al[i]=1;o.fz[i]=0;o.ht[i]=0;mp[c[0]*1024+c[1]]=i});
  const kk0=o.NB;for(const c of cells){const i=mp[c[0]*1024+c[1]];for(const[d0,d1]of[[1,0],[0,1],[1,1],[1,-1]]){const j=mp[(c[0]+d0)*1024+c[1]+d1];if(j===undefined)continue;const k=o.NB++,mi=Math.min(o.mm[i],o.mm[j]),K=mi*6.25e8;
   o.nbc[i]++;o.nbc[j]++;o.B0[k]=i;o.B1[k]=j;o.BR[k]=Math.hypot(o.x[j]-o.x[i],o.y[j]-o.y[i]);o.BK[k]=K*Math.min(MT[o.tp[i]].ks||1,MT[o.tp[j]].ks||1);o.BE[k]=Math.min(EC[o.tp[i]]??MT[o.tp[i]].ec,EC[o.tp[j]]??MT[o.tp[j]].ec);o.BC[k]=.6*Math.sqrt(K*Math.min(MT[o.tp[i]].ks||1,MT[o.tp[j]].ks||1)*mi/2);o.BA[k]=1}}
- o.m+=nc;P.push({k0:kk0,k1:o.NB,area:(b.ht*z*.005)**2*.785,x:wx,y:wy,vx:dx*v,vy:dy*v,nx:-9,m:b.m*z3,E:b.fz?b.E*z3:0,nk:b.fz?b.nk:0,rd:b.fz?b.rd:0,fire:b.fire,fuse:sel.f,fp:sel.f?+$('fp').value:0,i0,i1:o.m,tr:[]});T=0}
+ o.m+=nc;P.push({k0:kk0,k1:o.NB,area:(b.ht*z*.005)**2*.785,x:wx,y:wy,vx:dx*v,vy:dy*v,nx:-9,m:b.m*z3,E:b.fz?b.E*z3:0,nk:b.fz?b.nk:0,rd:b.fz?b.rd:0,fire:b.fire,fuse:sel.f,fp:sel.f?+$('fp').value:0,i0,i1:o.m,tr:[]});T=0;SH.live=1}
 function tick(rd){chaffAI();const slow=+$('ts').value<-2.999&&P.some(p=>!p.dead&&!p.sl&&p.nx>-1.5&&p.x<10.6),S=rd*Math.pow(10,+$(slow?'ts':'fs').value),N=100,dt=S/N;
  for(let i=0;i<N;i++){T+=dt;let g2=0;while(Q.length&&g2++<20){const q=Q.shift();blast(q[0],q[1],q[2]);if(q[3])cook()}
   for(const p of P)pStep(p);
   for(const f of F){const sp=Math.hypot(f.vx,f.vy),k=Math.max(0,1-.5*1.2*1.1*6e-5*sp*dt/f.m);f.vx*=k;f.vy=f.vy*k-9.81*dt;f.life-=dt;if(f.life<=0||sp<80)f.dead=1;mv(f,dt,fStep)}
   F=F.filter(f=>!f.dead)}
  R=R.filter(r=>r.r<r.m);
- const o=SH;o.act=P.length;const sS=Math.min(S,6e-4),ns=Math.min(60,Math.max(1,Math.ceil(sS/1e-5)));for(let k=0;k<ns;k++)shStep(sS/ns);
+ const o=SH;o.act=P.length;const sS=Math.min(S,6e-4),ns=Math.min(60,Math.max(1,Math.ceil(sS/1e-5)));if(o.live)for(let k=0;k<ns;k++)shStep(sS/ns);
  for(const p of P)if(!p.dead&&p.ct==null){const k=Math.max(0,1-.5*1.2*.3*p.area*Math.hypot(p.vx,p.vy)*sS/p.m);for(let i=p.i0;i<p.i1;i++){o.vx[i]*=k;o.vy[i]*=k}}
  for(const q of BQ){q.t-=S;if(q.t<=0)pressureHit(q)}BQ=BQ.filter(q=>q.t>0);
  for(const p of P){if(p.dead)continue;let sx=0,sy=0,svx=0,svy=0,M=0,mx=-99,mn=99,cp=null;
@@ -348,7 +353,7 @@ function tick(rd){chaffAI();const slow=+$('ts').value<-2.999&&P.some(p=>!p.dead&
   if(cp&&p.ct==null){p.ct=T;const eh=edgeHit(cp[0],cp[1]),ang=eh?Math.acos(Math.min(1,Math.max(0,-(eh.nx*p.vx+eh.ny*p.vy)/sp)))*57.296:0;HI=`Hit at ${Math.round(ang)}°`;say('Impact on '+TK.n.split(' (')[0]+' at '+Math.round(ang)+'° from square-on, '+Math.round(sp)+' m/s');if(p.fuse==0&&p.E>0){p.x=cp[0];p.y=cp[1];boom(p);continue}}
   if(p.ct!=null&&!p.sl&&!p.pn){if(mn>9.9){p.pn=1;HI+=' → penetrated'}else if(sp<25){p.sl=1;HI+=' → stopped'}else if(p.vx<0&&p.x<-.5){p.sl=1;HI+=' → ricochet'}}
   if(p.x>16||p.x<-12){p.dead=1;killBP(p)}}
- P=P.filter(p=>!p.dead);shFx();fit();partDmg();
+ P=P.filter(p=>!p.dead);if(o.live){shFx();fit();partDmg()}
  for(const c of C){if(!c.fire){c.heat=Math.max(0,c.heat-c.heat*.05*rd);continue}c.burn=(c.burn||0)+rd;dmg(c,c.max*.07*rd);
   for(const d of C)if(d!==c){const gap=Math.hypot(d.x+d.w/2-c.x-c.w/2,d.y+d.h/2-c.y-c.h/2);if(gap<1.9){if(d.t=='crew')dmg(d,1.2*rd);else if(PART[d.t].ig&&!d.spent){d.heat+=PART[d.t].ig*.06*rd/Math.max(.6,gap);if(!d.fire&&d.heat>=PART[d.t].ig){d.fire=1;d.burn=0;say('Fire spread to '+d.n)}}else dmg(d,2*rd)}}
   if(c.t=='ammo'){c.heat+=2600*rd;if(c.burn>1.2&&c.heat>PART.ammo.ig*2.2){const full=Math.max(.35,c.hp/c.max+.35);c.fire=0;c.spent=1;c.hp=0;c.ko=1;say('AMMUNITION COOK-OFF');blast(c.x+c.w/2,c.y+c.h/2,2600*Math.min(1,full),1);cook(Math.min(1,full));break}}
@@ -359,7 +364,7 @@ function draw(){g.fillStyle=col('--sky');g.fillRect(0,0,CW,CH);g.fillStyle=col('
  g.strokeStyle=col('--fg');g.lineWidth=2;g.fillStyle=col('--fg');g.save();path(HULL);g.clip();for(const s of S2){const gr=g.createRadialGradient(X(s[0]),Y(s[1]),0,X(s[0]),Y(s[1]),s[2]*K);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(X(s[0])-s[2]*K,Y(s[1])-s[2]*K,s[2]*2*K,s[2]*2*K)}g.restore();
  drawSH();
  if(!TK.lab){g.strokeRect(X(.2),Y(.9),9.5*K,.9*K);for(let i=0;i<7;i++){g.beginPath();g.arc(X(.9+i*1.3),Y(.45),.35*K,0,7);g.stroke()}}
- g.font='15px system-ui';g.fillStyle=col('--mut');if(!tu.off&&!TK.lab)g.fillText('turret front '+TK.tf+' mm · roof '+TK.rf,X(3.6),Y(3.1));if(TK.lab)g.fillText('armour slab: front is the left side',X(-2.7+LAB.i0*PDT-.4),Y(LAB.j0*PDT+LAB.MA*PDT+.35));else{g.fillText('glacis '+TK.up+' · lower '+TK.lo+' mm',X(-1.2),Y(2.1));g.fillText('rear '+TK.sd+' mm',X(9.9),Y(1.5))}
+ g.font='15px system-ui';g.fillStyle=col('--mut');if(!tu.off&&!TK.lab)g.fillText('turret front '+TK.tf+' mm · roof '+(TK.trf??TK.rf),X(3.6),Y(TK.tur?TK.tur[1][1]+.15:3.1));if(TK.lab)g.fillText('armour slab: front is the left side',X(-2.7+LAB.i0*PDT-.4),Y(LAB.j0*PDT+LAB.MA*PDT+.35));else{g.fillText('glacis '+TK.up+' · lower '+TK.lo+' mm',X(-1.2),Y(2.1));g.fillText('rear '+TK.sd+' mm',X(9.9),Y(1.5))}
  ;
  for(const h of H){g.fillStyle=h[2]?'#000':'#555';g.beginPath();g.arc(X(h[0]),Y(h[1]),h[2]?4:3,0,7);g.fill()}
  for(const c of C){if(c.tur){g.save();tT()}const r=c.hp/c.max,cl=c.hp<=0?col('--bd'):r>.5?col('--ok'):col('--wn');
