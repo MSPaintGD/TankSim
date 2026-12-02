@@ -111,7 +111,7 @@ TANKS.unshift({n:'Wilhelm Mk2 (400 mm hardened titanium, obsidian-shelled parts)
   {n:'Fuel',t:'fuel',x:6.9,y:.75,w:.8,h:.5,ob:2},{n:'Engine',t:'eng',x:8.1,y:.74,w:.85,h:.6,ob:2},
   {n:'Driver',t:'crew',x:1.5,y:.68,w:.5,h:.9},{n:'Gunner',t:'crew',x:3.6,y:1.62,w:.5,h:.85,tur:1},
   {n:'Breech',t:'br',x:4.2,y:.8,w:.6,h:.45,ob:2,tur:1},{n:'Loader',t:'crew',x:4.6,y:1.62,w:.45,h:.85,tur:1},{n:'Cmdr',t:'crew',x:5.4,y:1.62,w:.5,h:.85,tur:1}]});
-TANKS.splice(1,0,{n:'Wilhelm Mk3 (3 m composite front, layered armour, shock lining)',nose:1.6,tn:3,up:3000,lo:3000,tf:600,sd:800,rf:500,open:1,deck:1,mount:1,solidGun:1,layers:1,oe:9,tur:[[2.8,2],[3,3.1],[8.9,3.1],[9.4,2]],c0:'#7d8b99',c1:'#9aa7b3',fd:1,
+TANKS.splice(1,0,{n:'Wilhelm Mk3 (3 m composite front, layered armour, full shock lining)',nose:1.6,tn:3,up:3000,lo:3000,tf:600,sd:800,rf:500,open:1,deck:1,mount:1,solidGun:1,layers:1,oe:9,tur:[[2.8,2],[3,3.1],[8.9,3.1],[9.4,2]],c0:'#7d8b99',c1:'#9aa7b3',fd:1,
  parts:()=>[
   {n:'Transmission',t:'tr',x:4.45,y:.88,w:.7,h:.38,ob:2},{n:'Ammo rack',t:'ammo',x:7,y:1.72,w:.9,h:.45,ob:2,tur:1},
   {n:'Fuel',t:'fuel',x:6.55,y:.88,w:.8,h:.38,ob:2},{n:'Engine',t:'eng',x:7.7,y:.86,w:.8,h:.4,ob:2},
@@ -160,6 +160,13 @@ function absorb(c,J){const k=PART[c.t];if(c.t=='crew')dmg(c,J/120);if(k.ig){c.he
 function frag(x,y,vx,vy,m){if(F.length<400)F.push({x,y,vx,vy,m,life:.03,run:0,seen:new Set()})}
 function shellAt(x,y,r){const o=SH,h=.12,gx=((x+5)/h)|0,gy=(y/h)|0;for(let u=gx-1;u<=gx+1;u++)for(let w=gy-1;w<=gy+1;w++){if(u<0||u>=170||w<0||w>=84)continue;for(let j=o.hd[w*170+u];j>=0;j=o.nt[j])if(o.al[j]&&o.g[j]<3&&(o.x[j]-x)**2+(o.y[j]-y)**2<r*r)return true}return false}
 function blocked(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.035);for(let i=1;i<n;i++)if(shellAt(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,.04))return true;return false}
+function shockLiningShield(x0,y0,x1,y1){const o=SH;if(!o||!o.lm)return 1;const LIN=MT.findIndex(t=>t.n=='Shock lining');if(LIN<0)return 1;
+ const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/.05)),h=.12;let hits=0;
+ for(let i=1;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n,gx=((x+5)/h)|0,gy=(y/h)|0;let found=0;
+  for(let u=gx-1;u<=gx+1&&!found;u++)for(let w=gy-1;w<=gy+1&&!found;w++){if(u<0||u>=170||w<0||w>=84)continue;
+   for(let j=o.hd[w*170+u];j>=0;j=o.nt[j])if(o.al[j]&&o.lm[j]===LIN&&(o.x[j]-x)**2+(o.y[j]-y)**2<.0036){found=1;break}}
+  if(found)hits++}
+ return Math.pow(.84,hits)}
 function inside(x,y){if(!inTank(x,y))return false;return !(inPlate(HULL,x,y,HM().map(m=>m+90))&&y<1.95)&&!(!tu.off&&y>=2&&inPlate(TUR,x,y,[TK.tf+90,TK.rf+90,TK.sd+90,0]))}
 function blast(x,y,E,fire){const ins=inside(x,y),cw=Math.cbrt(Math.max(.001,E/4184));shBlast(x,y,E,ins?1.7:1);R.push({x,y,r:0,m:Math.min(8,Math.cbrt(E/60)+.5)});fxBlast(x,y,E,ins);if(ins)S2.push([x,y,Math.min(2,.5+Math.cbrt(E/200))]);
  BQ.push({x,y,E,fire,cw,ins,t:.0007});
@@ -167,7 +174,8 @@ function blast(x,y,E,fire){const ins=inside(x,y),cw=Math.cbrt(Math.max(.001,E/41
 function pressureHit(q){const press=d=>{const Z=Math.max(.35,d/q.cw);return 80/Z+250/(Z*Z)+700/(Z*Z*Z)};
  if(q.y<1.2&&q.x>-1&&q.x<10.8){const P0=press(Math.max(.15,q.y));if(P0>1500){trk-=P0/150;say(trk<=0?'Track broken by blast':'Running gear damaged by blast')}}
  for(const c of C){if(c.tur&&tu.off)continue;const cx=Math.max(c.x,Math.min(q.x,c.x+c.w)),cy=Math.max(c.y,Math.min(q.y,c.y+c.h)),d=Math.hypot(cx-q.x,cy-q.y),wall=blocked(q.x,q.y,c.x+c.w/2,c.y+c.h/2);
-  if(wall&&!q.ins)continue;let cover=wall?.15:1;for(const o of C)if(o!==c&&(o.t=='eng'||o.t=='br'||o.t=='tr')){const mx=(q.x+cx)/2,my=(q.y+cy)/2;if(mx>o.x&&mx<o.x+o.w&&my>o.y&&my<o.y+o.h)cover*=.4}
+  const linAtten=shockLiningShield(q.x,q.y,c.x+c.w/2,c.y+c.h/2);
+  if(wall&&!q.ins&&linAtten>.25)continue;let cover=(wall?.15:1)*linAtten;for(const o of C)if(o!==c&&(o.t=='eng'||o.t=='br'||o.t=='tr')){const mx=(q.x+cx)/2,my=(q.y+cy)/2;if(mx>o.x&&mx<o.x+o.w&&my>o.y&&my<o.y+o.h)cover*=.4}
   const over=press(d+.1)*(q.ins?1.6:1)*cover-(c.t=='crew'?200:900);if(over>0){if(q.fire&&d<.8&&PART[c.t].ig)c.heat+=PART[c.t].ig*.6;absorb(c,over*(c.t=='crew'?3:6))}}}
 function boom(p){p.dead=1;killBP(p);if(p.E>0)blast(p.x,p.y,p.E,p.fire);if(p.E>0&&p.nk>1)nuke(p.x,p.y,p.nk);if(p.E>0&&p.rd)RD.push({x:p.x,y:p.y,t:8,r:5})}
 function nuke(x,y,L){const m=L==3?10:7;FB.push({x,y,t:0,m});R.push({x,y,r:0,m:m*2});Q.push([x,y,L==3?8000:2500])}
@@ -224,12 +232,12 @@ function buildSH(){const AR=[],X0=[],Y0=[],G=[],LY=[],map=new Map(),LYM=TK.layer
   if(!TK.solidGun&&x<3.4&&Math.abs(y-2.5)<.1)g=-1;if(TK.solidGun&&x>=2.66&&x<2.8&&y>=2&&y<=2.9&&g<0)g=1;if(TK.lab){const ci=i-LAB.i0,cj=j-LAB.j0;g=(ci>=0&&ci<LAB.NA&&cj>=0&&cj<LAB.MA&&LABG[cj][ci]>=0)?0:-1}
   let lay=-1;if(TK.layers){const inT=g==1&&pip(TUR,x,y);
    if(g==0||inT){const Pg=inT?TUR:HULL,th=inT?[TK.tf,TK.rf,TK.sd,0]:HM();lay=LYM[1];if(inPlate(Pg,x,y,th))for(let k=0;k<4;k++)if(inPlate(Pg,x,y,th.map(v=>v*LYF[k]))){lay=LYM[k];break}}
-   else if(g<0){if(y<2&&pip(HULL,x,y)&&!(TK.open&&y>1.4&&x>2.8&&x<(TK.oe||6.9))&&inPlate(HULL,x,y,HM().map(v=>v+120))){g=0;lay=LIN}
-    else if(y>=2&&pip(TUR,x,y)&&inPlate(TUR,x,y,[TK.tf,TK.rf,TK.sd,0].map(v=>v?v+120:0))){g=1;lay=LIN}}}
-  if(g>=0){map.set(i*100+j,X0.length);X0.push(x);Y0.push(y);G.push(g);LY.push(lay);AR.push(lay>=0&&lay===LIN?800:TK.solidGun&&pip(BAR,x,y)&&!pip(TUR,x,y)?300:g&&y<2.9&&pip(TUR,x,y)?TK.tf:x<TK.nose+.3?Math.max(TK.up,TK.lo):y>1.85||y<.4?TK.rf*2:TK.sd)}}
+   else if(g<0){if(y<2&&pip(HULL,x,y)){g=0;lay=LIN}
+    else if(y>=2&&pip(TUR,x,y)){g=1;lay=LIN}}}
+  if(g>=0){map.set(i*100+j,X0.length);X0.push(x);Y0.push(y);G.push(g);LY.push(lay);AR.push(lay>=0&&lay===LIN?1200:TK.solidGun&&pip(BAR,x,y)&&!pip(TUR,x,y)?300:g&&y<2.9&&pip(TUR,x,y)?TK.tf:x<TK.nose+.3?Math.max(TK.up,TK.lo):y>1.85||y<.4?TK.rf*2:TK.sd)}}
  const TP=X0.map(()=>-1),PI=X0.map(()=>-1),pb=[],nHull=X0.length;
  for(let ci=0;ci<C.length;ci++){const c=C[ci],RG=c.ob||0,OBS=MT.findIndex(t=>t.n=='Obsidian'),W=Math.floor(c.w/PDT),Hn=Math.floor(c.h/PDT),at=new Map();
-  for(let a=0;a<W+2*RG;a++)for(let b=0;b<Hn+2*RG;b++){const ia=a-RG,ib=b-RG,inn=ia>=0&&ia<W&&ib>=0&&ib<Hn,x=c.x+(ia+.5)*PDT,y=c.y+(ib+.5)*PDT,k=inn?partCell(c.t,ia,ib,W,Hn):OBS;if(k<0||X0.some((v,q)=>G[q]!=3&&(v-x)**2+(Y0[q]-y)**2<.0049))continue;
+  for(let a=0;a<W+2*RG;a++)for(let b=0;b<Hn+2*RG;b++){const ia=a-RG,ib=b-RG,inn=ia>=0&&ia<W&&ib>=0&&ib<Hn,x=c.x+(ia+.5)*PDT,y=c.y+(ib+.5)*PDT,k=inn?partCell(c.t,ia,ib,W,Hn):OBS;if(k<0||X0.some((v,q)=>G[q]!=3&&LY[q]!==LIN&&(v-x)**2+(Y0[q]-y)**2<.0049))continue;
    at.set(a*100+b,X0.length);X0.push(x);Y0.push(y);G.push(c.t=='crew'?4:3);AR.push(60);TP.push(k);PI.push(inn?ci:-1)}
   for(const[key,i]of at){const a=(key/100)|0,b=key%100;for(const[da,db]of[[1,0],[0,1],[1,1],[1,-1]]){const j=at.get((a+da)*100+b+db);if(j!==undefined&&b+db>=0)pb.push([i,j])}}}
  if(TK.mount)for(let i=nHull;i<X0.length;i++)for(let j=0;j<nHull;j++){if(G[j]>1)continue;const dx=X0[i]-X0[j],dy=Y0[i]-Y0[j];if(dx*dx+dy*dy<.0144)pb.push([i,j])}
@@ -270,12 +278,12 @@ function layerProps(b0,b1,n,G,LY){const o=SH,LIN=MT.findIndex(t=>t.n=='Shock lin
 function labProps(b0,b1,n,G){const o=SH;o.lm=new Int8Array(o.cap).fill(-1);
  for(let q=0;q<n;q++){if(G[q]>1)continue;const ci=Math.round((o.x0[q]+2.7)/PDT)-LAB.i0,cj=Math.round(o.y0[q]/PDT-.5)-LAB.j0;if(ci<0||ci>=LAB.NA||cj<0||cj>=LAB.MA)continue;const m=LABG[cj][ci];if(m<0)continue;o.lm[q]=m;o.mm[q]=MP*Math.max(.12,MT[m].d/7.8);if(cj==LAB.MA-1)o.fz[q]=1}
  for(let k=0;k<b0.length;k++){const i=b0[k],j=b1[k];if(o.lm[i]<0||o.lm[j]<0)continue;const mi=o.lm[i],mj=o.lm[j],r=Math.min(o.mm[i],o.mm[j])/MP;o.BK[k]=KS*r*Math.min(MT[mi].ks||1,MT[mj].ks||1);o.BC[k]=BD*r;o.BE[k]=Math.min(EC[mi]??MT[mi].ec??.1,EC[mj]??MT[mj].ec??.1)}}
-function shStep(dt){const o=SH,m=o.m,n=o.n,x=o.x,y=o.y,vx=o.vx,vy=o.vy,ax=o.ax,ay=o.ay,al=o.al,mm=o.mm,fz=o.fz;o.sc++;ax.fill(0);ay.fill(-9.81);for(let i=0;i<n;i++){const ex=x[i]-o.x0[i],ey=y[i]-o.y0[i];if(ex*ex+ey*ey<.0121)ay[i]=0}
+function shStep(dt){const o=SH,m=o.m,n=o.n,x=o.x,y=o.y,vx=o.vx,vy=o.vy,ax=o.ax,ay=o.ay,al=o.al,mm=o.mm,fz=o.fz,LIN=MT.findIndex(t=>t.n=='Shock lining');o.sc++;ax.fill(0);ay.fill(-9.81);for(let i=0;i<n;i++){const ex=x[i]-o.x0[i],ey=y[i]-o.y0[i];if(ex*ex+ey*ey<.0121)ay[i]=0}
  for(let b=0;b<o.NB;b++){if(!o.BA[b])continue;const i=o.B0[b],j=o.B1[b];if(!al[i]||!al[j]){o.BA[b]=0;continue}
   const dx=x[j]-x[i],dy=y[j]-y[i],r=Math.hypot(dx,dy)+1e-12,R=o.BR[b];if((r-R)/R>o.BE[b]){o.BA[b]=0;continue}
   const nx=dx/r,ny=dy/r,f=o.BK[b]*(r-R)+o.BC[b]*((vx[j]-vx[i])*nx+(vy[j]-vy[i])*ny);ax[i]+=f*nx/mm[i];ay[i]+=f*ny/mm[i];ax[j]-=f*nx/mm[j];ay[j]-=f*ny/mm[j]}
  for(const w of o.sw){const r0=w.r;w.r+=w.c*dt;for(let j=0;j<m;j++){if(!al[j])continue;const dx=x[j]-w.x,dy=y[j]-w.y,r=Math.hypot(dx,dy);if(r<r0||r>=w.r)continue;
-   let dv=Math.min(250,.6*w.conf*Math.pow(w.E,.67)/((r+.3)*(r+.3)));if(o.g[j]>=3){dv*=o.g[j]==3?.8:1.5;if(dv>12)fz[j]=0}else if(j<n){dv=dv*Math.min(.8,32/o.arm[j])-20;if(dv<12)continue}if(dv>150)fz[j]=0;vx[j]+=dv*dx/(r||1);vy[j]+=dv*dy/(r||1)}}
+   let dv=Math.min(250,.6*w.conf*Math.pow(w.E,.67)/((r+.3)*(r+.3)));if(o.lm&&o.lm[j]===LIN)dv*=.05;if(o.g[j]>=3){dv*=(o.g[j]==3?.8:1.5)*shockLiningShield(w.x,w.y,x[j],y[j]);if(dv>12)fz[j]=0}else if(j<n){dv=dv*Math.min(.8,32/o.arm[j])-20;if(dv<12)continue}if(dv>150)fz[j]=0;vx[j]+=dv*dx/(r||1);vy[j]+=dv*dy/(r||1)}}
  if(o.sw.length)o.sw=o.sw.filter(w=>w.r<w.R);
  const h=.12,GW=170,GH=84,hd=o.hd,RC=.05;hd.fill(-1);
  for(let j=0;j<n;j++){if(!al[j])continue;const gx=((x[j]+5)/h)|0,gy=(y[j]/h)|0;if(gx<0||gx>=GW||gy<0||gy>=GH||y[j]<0)continue;const c=gy*GW+gx;o.nt[j]=hd[c];hd[c]=j}
